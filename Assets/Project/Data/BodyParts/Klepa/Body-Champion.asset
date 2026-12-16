@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: daad2db7a1e45894bbeb59f33aa173a3, type: 3}
+  m_Name: Body-Champion
+  m_EditorClassIdentifier: 
+  slot: 1
+  displayName: "\u0421 \u043F\u043E\u044F\u0441\u043E\u043C"
+  pieces:
+  - socket: Body
+    layer: 0
+    mesh: {fileID: 4300000, guid: 21340f2c8398a3c47a4b940bd2ce924c, type: 2}
+    material: {fileID: 2100000, guid: 4938d16b65763d643a79f2ac185e20ee, type: 2}
+    localPosition: {x: 0, y: 0, z: 0}
+    localEuler: {x: 0, y: 0, z: 0}
+    localScale: {x: 1, y: 1, z: 1}
+  - socket: Body
+    layer: 1
+    mesh: {fileID: 4300000, guid: 3312b0a9a36fbb34a8eb011a2bbf90d1, type: 2}
+    material: {fileID: 2100000, guid: b947e75d5c9dc5647bac78ceb9ec7eab, type: 2}
+    localPosition: {x: 0, y: 0, z: 0}
+    localEuler: {x: 0, y: 0, z: 0}
+    localScale: {x: 1, y: 1, z: 1}

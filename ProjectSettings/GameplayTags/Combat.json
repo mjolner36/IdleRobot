@@ -1,0 +1,20 @@
+{
+  "Attack.Melee": {
+    "Comment": "Melee attack; can be required by outgoing damage modifiers."
+  },
+  "Ability.ColdStrike": {
+    "Comment": "Cold Strike ability; can be supplied as a dynamic asset tag per hit."
+  },
+  "Cooldown.ColdStrike": {
+    "Comment": "Blocks abilities sharing the Cold Strike cooldown."
+  },
+  "State.Casting": {
+    "Comment": "The owner is preparing an ability."
+  },
+  "State.Stunned": {
+    "Comment": "The owner cannot use abilities blocked by stun."
+  },
+  "Data.DamageCoefficient": {
+    "Comment": "SetByCaller damage multiplier applied after outgoing damage bonuses; defaults to 1."
+  }
+}

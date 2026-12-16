@@ -1,0 +1,14 @@
+{
+  "DamageType.Elemental.Cold": {
+    "Comment": "Cold elemental damage."
+  },
+  "DamageType.Elemental.Lightning": {
+    "Comment": "Lightning elemental damage."
+  },
+  "DamageType.Elemental.Fire": {
+    "Comment": "Fire damage."
+  },
+  "DamageType.Physical": {
+    "Comment": "Physical damage."
+  }
+}

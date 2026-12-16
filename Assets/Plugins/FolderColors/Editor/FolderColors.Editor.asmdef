@@ -1,0 +1,4 @@
+{
+    "name": "FolderColors.Editor",
+    "includePlatforms": ["Editor"]
+}

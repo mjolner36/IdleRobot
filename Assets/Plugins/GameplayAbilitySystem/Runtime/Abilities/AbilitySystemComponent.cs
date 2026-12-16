@@ -1,0 +1,176 @@
+using System;
+using System.Collections.Generic;
+using BandoWare.GameplayTags;
+using GameplayAbilitySystem.Attributes;
+using GameplayAbilitySystem.Effects;
+using UnityEngine;
+using UnityEngine.Pool;
+
+namespace GameplayAbilitySystem.Abilities
+{
+    [DisallowMultipleComponent]
+    public sealed partial class AbilitySystemComponent : MonoBehaviour
+    {
+        private ActiveGameplayEffectsContainer activeEffects;
+        private ActiveGameplayEffectsContainer ActiveEffects => activeEffects ??= new ActiveGameplayEffectsContainer(ownedTags);
+        private readonly Dictionary<GameplayAbilitySpecHandle, GameplayAbilitySpec> abilities = new();
+
+        public AttributeSet AttributeSet => ActiveEffects.Attributes;
+        public IReadOnlyCollection<ActiveGameplayEffectsContainer.ActiveEffect> ActiveGameplayEffects => ActiveEffects.Effects;
+        public IReadOnlyCollection<GameplayAbilitySpec> ActivatableAbilities => abilities.Values;
+
+        public GameplayAbilitySpecHandle GiveAbility(GameplayAbility ability, int level = 1)
+        {
+            if (ability == null)
+                throw new ArgumentNullException(nameof(ability));
+            if (level < 1)
+                throw new ArgumentOutOfRangeException(nameof(level));
+
+            var spec = new GameplayAbilitySpec(this, ability, level);
+            abilities.Add(spec.Handle, spec);
+            return spec.Handle;
+        }
+
+        public GameplayAbilitySpec FindAbilitySpecFromHandle(GameplayAbilitySpecHandle handle) =>
+            abilities.TryGetValue(handle, out var spec) ? spec : null;
+
+        public bool CanActivateAbility(GameplayAbilitySpecHandle handle, AbilitySystemComponent target = null,
+            IReadOnlyDictionary<GameplayTag, float> setByCaller = null) =>
+            abilities.TryGetValue(handle, out var spec) && spec.CanActivate(target, setByCaller);
+
+        public bool TryActivateAbility(GameplayAbilitySpecHandle handle, AbilitySystemComponent target = null,
+            IReadOnlyDictionary<GameplayTag, float> setByCaller = null)
+        {
+            return abilities.TryGetValue(handle, out var spec) && spec.TryActivate(target, setByCaller);
+        }
+
+        /// <summary>Try all grants matching a tag or its descendants, including duplicate grants.</summary>
+        public bool TryActivateAbilitiesByTag(GameplayTag tag, AbilitySystemComponent target = null,
+            IReadOnlyDictionary<GameplayTag, float> setByCaller = null)
+        {
+            if (!tag.IsValid || tag.IsNone)
+                return false;
+
+            // Activation callbacks may change the list of grants.
+            using var lease = ListPool<GameplayAbilitySpecHandle>.Get(out var matches);
+            foreach (var spec in abilities.Values)
+            {
+                if (spec.Ability == null)
+                    continue;
+
+                var abilityTag = spec.Ability.AbilityTag;
+                if (abilityTag.IsValid && !abilityTag.IsNone && (abilityTag == tag || abilityTag.IsChildOf(tag)))
+                    matches.Add(spec.Handle);
+            }
+
+            bool activated = false;
+            foreach (var handle in matches)
+                activated |= TryActivateAbility(handle, target, setByCaller);
+            return activated;
+        }
+
+        public bool IsAbilityActive(GameplayAbilitySpecHandle handle) =>
+            FindAbilitySpecFromHandle(handle)?.IsActive == true;
+
+        public bool EndAbility(GameplayAbilitySpecHandle handle) =>
+            FindAbilitySpecFromHandle(handle)?.Activation?.EndAbility() == true;
+
+        public bool CancelAbility(GameplayAbilitySpecHandle handle) =>
+            FindAbilitySpecFromHandle(handle)?.Activation?.CancelAbility() == true;
+
+        public bool ClearAbility(GameplayAbilitySpecHandle handle)
+        {
+            if (!abilities.Remove(handle, out var spec))
+                return false;
+
+            spec.Activation?.CancelAbility();
+            return true;
+        }
+
+        public void CancelAllAbilities() => CancelAbilities(null, null);
+
+        private void CancelAbilities(IReadOnlyGameplayTagContainer filter, GameplayAbilityActivation except)
+        {
+            if (abilities.Count == 0)
+                return;
+
+            using var lease = ListPool<GameplayAbilityActivation>.Get(out var active);
+            foreach (var spec in abilities.Values)
+                if (spec.IsActive && spec.Activation != except &&
+                    (filter == null || (spec.Ability != null && spec.Ability.MatchesAny(filter))))
+                    active.Add(spec.Activation);
+
+            List<Exception> errors = null;
+            foreach (var activation in active)
+            {
+                try
+                {
+                    activation.CancelAbility();
+                }
+                catch (Exception error)
+                {
+                    (errors ??= new List<Exception>()).Add(error);
+                }
+            }
+            if (errors != null)
+                throw new AggregateException("One or more abilities failed to cancel.", errors);
+        }
+
+        private void OnDisable()
+        {
+            CancelAllAbilities();
+        }
+
+        public ActiveGameplayEffectHandle ApplyGameplayEffectToSelf(
+            GameplayEffect effect,
+            IReadOnlyDictionary<GameplayTag, float> setByCaller = null,
+            double? durationOverrideSeconds = null,
+            GameplayEffectContext context = null,
+            IReadOnlyGameplayTagContainer dynamicAssetTags = null)
+        {
+            return ApplyGameplayEffectToTarget(effect, this, setByCaller, durationOverrideSeconds, context, dynamicAssetTags);
+        }
+
+        public ActiveGameplayEffectHandle ApplyGameplayEffectToTarget(
+            GameplayEffect effect, AbilitySystemComponent target,
+            IReadOnlyDictionary<GameplayTag, float> setByCaller = null,
+            double? durationOverrideSeconds = null,
+            GameplayEffectContext context = null,
+            IReadOnlyGameplayTagContainer dynamicAssetTags = null)
+        {
+            if (effect == null)
+                throw new ArgumentNullException(nameof(effect));
+
+            var spec = effect.CreateSpec(setByCaller, durationOverrideSeconds, dynamicAssetTags);
+            return ApplyGameplayEffectSpecToTarget(spec, target, context);
+        }
+
+        public ActiveGameplayEffectHandle ApplyGameplayEffectSpecToSelf(
+            GameplayEffectSpec spec, GameplayEffectContext context = null)
+        {
+            return ApplyGameplayEffectSpecToTarget(spec, this, context);
+        }
+
+        public ActiveGameplayEffectHandle ApplyGameplayEffectSpecToTarget(
+            GameplayEffectSpec spec, AbilitySystemComponent target, GameplayEffectContext context = null)
+        {
+            if (target == null)
+                throw new ArgumentNullException(nameof(target));
+
+            return target.ActiveEffects.ApplyEffect(spec, AttributeSet, context);
+        }
+
+        public bool RemoveActiveGameplayEffect(ActiveGameplayEffectHandle handle) =>
+            ActiveEffects.RemoveEffect(handle);
+
+        public bool IsEffectActive(ActiveGameplayEffectHandle handle) => ActiveEffects.IsEffectActive(handle);
+
+        public double GetGameplayEffectTimeRemaining(ActiveGameplayEffectHandle handle) =>
+            ActiveEffects.GetRemainingSeconds(handle);
+
+        private void Update()
+        {
+            activeEffects?.AdvanceTime(Time.deltaTime);
+        }
+    }
+}

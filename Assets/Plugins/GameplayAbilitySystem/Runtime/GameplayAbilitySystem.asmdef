@@ -1,0 +1,7 @@
+{
+    "name": "GameplayAbilitySystem",
+    "rootNamespace": "GameplayAbilitySystem",
+    "references": [
+        "BandoWare.GameplayTags"
+    ]
+}

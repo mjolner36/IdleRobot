@@ -1,0 +1,12 @@
+{
+    "name": "GameplayAbilitySystem.Editor",
+    "rootNamespace": "GameplayAbilitySystem.Editor",
+    "references": [
+        "GameplayAbilitySystem",
+        "BandoWare.GameplayTags"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": false
+}

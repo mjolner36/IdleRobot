@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4c737fb542e4d899bdb316aa295ae3f, type: 3}
+  m_Name: FolderColors
+  m_EditorClassIdentifier: 
+  folders:
+  - guid: 3dd42e6144a64a2468c27ad1de64a8ee
+    hex: 73D883
+  - guid: 42a290168120f3a458787c12cea861aa
+    hex: 0D2871
+  - guid: 7faf575027eea5940808f294759a3108
+    hex: FFA51B
+  - guid: 9c53962885c2c4f449125a979d6ad240
+    hex: FFB73B
+  palette:
+  - FF7566
+  - FFB54A
+  - F4DB56
+  - 73D883
+  - 38CDBD
+  - 52ADFF
+  - A78BFA
+  - EF83BC
+  - 0D2871
+  - FFA51B
+  - FFB73B

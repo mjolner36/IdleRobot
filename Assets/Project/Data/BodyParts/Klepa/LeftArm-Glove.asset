@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: daad2db7a1e45894bbeb59f33aa173a3, type: 3}
+  m_Name: LeftArm-Glove
+  m_EditorClassIdentifier: 
+  slot: 3
+  displayName: "\u041F\u0435\u0440\u0447\u0430\u0442\u043A\u0430"
+  pieces:
+  - socket: Elbow.L
+    layer: 0
+    mesh: {fileID: 4300000, guid: 9ae934db5a814d94e9b59044e93f8e67, type: 2}
+    material: {fileID: 2100000, guid: 4938d16b65763d643a79f2ac185e20ee, type: 2}
+    localPosition: {x: 0, y: 0, z: 0}
+    localEuler: {x: 0, y: 0, z: 0}
+    localScale: {x: 1, y: 1, z: 1}
+  - socket: Arm.L
+    layer: 0
+    mesh: {fileID: 4300000, guid: 247984e0d7d79b74088250d2e764d35a, type: 2}
+    material: {fileID: 2100000, guid: 4938d16b65763d643a79f2ac185e20ee, type: 2}
+    localPosition: {x: 0, y: 0, z: 0}
+    localEuler: {x: 0, y: 0, z: 0}
+    localScale: {x: 1, y: 1, z: 1}
+  - socket: Wrist.L
+    layer: 0
+    mesh: {fileID: 4300000, guid: 09f5db783ef3d9e44aae9d40bd353c12, type: 2}
+    material: {fileID: 2100000, guid: b947e75d5c9dc5647bac78ceb9ec7eab, type: 2}
+    localPosition: {x: 0, y: 0, z: 0}
+    localEuler: {x: 0, y: 0, z: 0}
+    localScale: {x: 1, y: 1, z: 1}

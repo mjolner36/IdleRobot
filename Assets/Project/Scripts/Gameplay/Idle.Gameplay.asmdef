@@ -1,0 +1,8 @@
+{
+    "name": "Idle.Gameplay",
+    "rootNamespace": "Idle.Gameplay",
+    "references": [
+        "GameplayAbilitySystem",
+        "BandoWare.GameplayTags"
+    ]
+}

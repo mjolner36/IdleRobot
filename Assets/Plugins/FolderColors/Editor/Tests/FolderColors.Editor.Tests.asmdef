@@ -1,0 +1,6 @@
+{
+    "name": "FolderColors.Editor.Tests",
+    "references": ["FolderColors.Editor"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

@@ -1,0 +1,32 @@
+{
+  "Attribute": {
+    "Comment": "Gameplay attributes."
+  },
+  "Attribute.CurrentLife": {
+    "Comment": "Current life."
+  },
+  "Attribute.MaximumLife": {
+    "Comment": "Maximum life."
+  },
+  "Attribute.Damage": {
+    "Comment": "Outgoing damage evaluated with the attack's damage type tags."
+  },
+  "Attribute.DamageResistance": {
+    "Comment": "Damage resistance evaluated with the incoming effect's damage type tags."
+  },
+  "Attribute.DamageReduction": {
+    "Comment": "Additional damage reduction in percent, evaluated per incoming damage type."
+  },
+  "Attribute.Shield": {
+    "Comment": "Current shield points, consumed before life."
+  },
+  "Attribute.Energy": {
+    "Comment": "Current energy available for ability costs."
+  },
+  "Attribute.CriticalChance": {
+    "Comment": "Critical hit chance in percent."
+  },
+  "Attribute.CriticalDamage": {
+    "Comment": "Additional critical damage in percent; 100 means double damage."
+  }
+}
