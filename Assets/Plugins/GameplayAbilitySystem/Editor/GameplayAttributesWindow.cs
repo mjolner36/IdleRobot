@@ -38,7 +38,7 @@ namespace GameplayAbilitySystem.Editor
         private Vector2 objectScroll;
         private readonly List<(GameObject Object, string Path)> objects = new();
 
-        private AbilitySystemComponent owner;
+        private GameObject providerObject;
         private string message;
         private GUIStyle number;
         private GUIStyle heading;
@@ -46,13 +46,6 @@ namespace GameplayAbilitySystem.Editor
 
         [MenuItem("Tools/Gameplay Attributes")]
         private static void Open() => GetWindow<GameplayAttributesWindow>("Gameplay Attributes");
-
-        [MenuItem("CONTEXT/AbilitySystemComponent/Show Gameplay Attributes")]
-        private static void OpenForComponent(MenuCommand command)
-        {
-            var window = GetWindow<GameplayAttributesWindow>("Gameplay Attributes");
-            window.Observe(((AbilitySystemComponent)command.context).gameObject);
-        }
 
         private void OnEnable()
         {
@@ -102,14 +95,15 @@ namespace GameplayAbilitySystem.Editor
             return obj.scene.name + "  ›  " + path;
         }
 
-        // Discover both directly attached components and providers with a separate owner.
         private void RefreshObjects()
         {
             objectsDirty = false;
             objects.Clear();
             var candidates = FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include)
-                .Where(component => component is AbilitySystemComponent or IAbilitySystemInterface)
-                .Select(component => component.gameObject).Where(IsSceneObject).Distinct().GroupBy(ObjectPath).OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase);
+                .Where(component => component is IAbilitySystemInterface)
+                .Select(component => component.gameObject)
+                .Where(IsSceneObject).Distinct()
+                .GroupBy(ObjectPath).OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase);
 
             foreach (var group in candidates)
             {
@@ -130,8 +124,8 @@ namespace GameplayAbilitySystem.Editor
         {
             if (objects.Count == 0)
             {
-                EditorGUILayout.HelpBox("No ability systems found. Open a scene with an AbilitySystemComponent " +
-                    "or enter Play Mode to see spawned objects.", MessageType.Info);
+                EditorGUILayout.HelpBox("No ability system providers found. Open a scene with an object that implements " +
+                    "IAbilitySystemInterface or enter Play Mode to see spawned objects.", MessageType.Info);
                 return;
             }
 
@@ -164,28 +158,33 @@ namespace GameplayAbilitySystem.Editor
                 EditorGUILayout.HelpBox("No matching objects.", MessageType.Info);
         }
 
-        private AbilitySystemComponent ResolveOwner()
-        {
-            if (!IsSceneObject(observed))
-                return null;
-
-            for (var current = observed.transform; current != null; current = current.parent)
-            {
-                if (current.TryGetComponent(out AbilitySystemComponent component))
-                    return component;
-                if (current.TryGetComponent(out IAbilitySystemInterface provider))
-                    return provider.GetAbilitySystemComponent();
-            }
-            return null;
-        }
-
         private void ReadValues()
         {
-            message = null;
-            owner = null;
+            providerObject = null;
+            if (!IsSceneObject(observed))
+            {
+                message = "Select an object in the Scene or Hierarchy, or choose one from Scene Objects.";
+                return;
+            }
+
+            var provider = observed.GetComponentInParent<IAbilitySystemInterface>(true);
+            if (provider is not Component component)
+            {
+                message = "No ability system provider found on this object or its parents. Choose one from Scene Objects.";
+                return;
+            }
+
+            providerObject = component.gameObject;
+            if (!EditorApplication.isPlaying)
+            {
+                message = "Enter Play Mode to inspect this object's ability system.";
+                return;
+            }
+
+            AbilitySystemComponent asc;
             try
             {
-                owner = ResolveOwner();
+                asc = provider.GetAbilitySystemComponent();
             }
             catch (UnassignedReferenceException exception)
             {
@@ -193,20 +192,14 @@ namespace GameplayAbilitySystem.Editor
                 return;
             }
 
-            if (owner == null)
+            if (asc == null)
             {
-                message = observed == null
-                    ? "Select an object in the Scene or Hierarchy, or choose one from Scene Objects."
-                    : "No ability system found on this object or its parents. Choose an owner from Scene Objects.";
-                return;
-            }
-            if (!EditorApplication.isPlaying)
-            {
-                message = "Enter Play Mode to inspect this object's ability system.";
+                message = "This provider has no active ability system.";
                 return;
             }
 
-            table.Read(owner, tab);
+            message = null;
+            table.Read(asc, tab);
         }
 
         private void OnGUI()
@@ -266,14 +259,14 @@ namespace GameplayAbilitySystem.Editor
 
         private void DrawInspector()
         {
-            if (owner != null)
+            if (providerObject != null)
             {
                 using (new EditorGUILayout.HorizontalScope())
                 {
                     GUILayout.Space(6);
-                    GUILayout.Label(new GUIContent("ASC  ·  " + owner.name, ObjectPath(owner.gameObject)), EditorStyles.boldLabel);
-                    if (GUILayout.Button("Ping ASC", EditorStyles.miniButton, GUILayout.Width(74)))
-                        EditorGUIUtility.PingObject(owner.gameObject);
+                    GUILayout.Label(new GUIContent("Provider  ·  " + providerObject.name, ObjectPath(providerObject)), EditorStyles.boldLabel);
+                    if (GUILayout.Button("Ping Provider", EditorStyles.miniButton, GUILayout.Width(90)))
+                        EditorGUIUtility.PingObject(providerObject);
                     GUILayout.Space(4);
                 }
             }

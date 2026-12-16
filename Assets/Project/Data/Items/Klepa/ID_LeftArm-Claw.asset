@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec23ccdca6aa4ad4eadebf218f06e088, type: 3}
+  m_Name: ID_LeftArm-Claw
+  m_EditorClassIdentifier: Idle.Gameplay::Idle.Gameplay.Inventory.ItemDefinition
+  displayName: "\u041B\u0435\u0432\u0430\u044F \u0440\u0443\u043A\u0430 \u2014 \u041A\u043B\u0435\u0448\u043D\u044F"
+  itemType:
+    m_Name: Item.Type.BodyPart.Arm
+  rarity:
+    m_Name: Item.Rarity.Normal
+  maxStackSize: 1
+  equipSlot:
+    m_Name: Equipment.Slot.Arm.Left
+  implicits: []
+  affixes: []
+  bodyPart: {fileID: 11400000, guid: f078089e0135885479af567f332778b0, type: 2}

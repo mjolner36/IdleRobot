@@ -9,6 +9,7 @@ namespace GameplayAbilitySystem.Attributes
         private double flat;
         private double increased;
         private double? more;
+        private double divideAdditive;
         private float? overrideValue;
         private int overrideLayer;
 
@@ -25,6 +26,9 @@ namespace GameplayAbilitySystem.Attributes
                 case AttributeOperation.More:
                     double factor = Math.Max(0d, 1d + modifier.Magnitude);
                     more = factor == 0 ? 0 : (more ?? 1d) * factor;
+                    break;
+                case AttributeOperation.DivideAdditive:
+                    divideAdditive += modifier.Magnitude;
                     break;
                 case AttributeOperation.Override:
                     // Active modifiers are visited in application order, including ties within a GE.
@@ -46,7 +50,9 @@ namespace GameplayAbilitySystem.Attributes
             if (sum == 0 || increased <= -1d || more == 0)
                 return 0;
 
-            return sum * (1d + increased) * (more ?? 1d);
+            // A non-positive divisor contributes no scaling.
+            double divisor = divideAdditive > -1d ? 1d + divideAdditive : 1d;
+            return sum * (1d + increased) * (more ?? 1d) / divisor;
         }
     }
 }

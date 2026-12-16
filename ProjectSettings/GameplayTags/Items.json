@@ -1,0 +1,53 @@
+{
+  "Item.Type.BodyPart.Head": {
+    "Comment": "Robot head."
+  },
+  "Item.Type.BodyPart.Body": {
+    "Comment": "Robot chassis."
+  },
+  "Item.Type.BodyPart.Arm": {
+    "Comment": "Robot arm."
+  },
+  "Item.Type.BodyPart.Leg": {
+    "Comment": "Robot leg."
+  },
+  "Item.Type.BodyPart.Lenses": {
+    "Comment": "A pair of robot lenses."
+  },
+  "Item.Rarity.Normal": {
+    "Comment": "Normal item."
+  },
+  "Item.Rarity.Magic": {
+    "Comment": "Magic item."
+  },
+  "Item.Rarity.Rare": {
+    "Comment": "Rare item."
+  },
+  "Item.Rarity.Set": {
+    "Comment": "Set item."
+  },
+  "Item.Rarity.Unique": {
+    "Comment": "Unique item."
+  },
+  "Equipment.Slot.Head": {
+    "Comment": "Head mount."
+  },
+  "Equipment.Slot.Body": {
+    "Comment": "Chassis mount."
+  },
+  "Equipment.Slot.Arm.Right": {
+    "Comment": "Right arm mount."
+  },
+  "Equipment.Slot.Arm.Left": {
+    "Comment": "Left arm mount."
+  },
+  "Equipment.Slot.Leg.Right": {
+    "Comment": "Right leg mount."
+  },
+  "Equipment.Slot.Leg.Left": {
+    "Comment": "Left leg mount."
+  },
+  "Equipment.Slot.Lenses": {
+    "Comment": "Independent lens mount."
+  }
+}

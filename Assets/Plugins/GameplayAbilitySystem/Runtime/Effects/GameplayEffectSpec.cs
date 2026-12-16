@@ -16,27 +16,25 @@ namespace GameplayAbilitySystem.Effects
             internal readonly int Layer;
             private readonly GameplayTagRequirements source;
             private readonly GameplayTagRequirements target;
+            private readonly GameplayTag requiredOwnerTag;
 
-            internal Modifier(in GameplayEffectModifierDefinition definition, float magnitude)
+            internal Modifier(in GameplayEffectModifierDefinition definition, float magnitude, GameplayTag requiredOwnerTag)
             {
                 Attribute = definition.attribute;
                 Operation = definition.operation;
                 Magnitude = magnitude;
                 Layer = definition.layer;
-                source = Snapshot(definition.sourceTagRequirements);
-                target = Snapshot(definition.targetTagRequirements);
+                source = GameplayEffectContext.SnapshotRequirements(definition.sourceTagRequirements);
+                target = GameplayEffectContext.SnapshotRequirements(definition.targetTagRequirements);
+                this.requiredOwnerTag = requiredOwnerTag;
             }
 
-            internal bool Matches(GameplayEffectContext context) =>
+            internal bool Matches(GameplayEffectContext context, IReadOnlyGameplayTagContainer ownedTags) =>
+                (requiredOwnerTag.IsNone || ownedTags.HasTag(requiredOwnerTag)) &&
                 Matches(context.SourceTags, source) && Matches(context.TargetTags, target);
 
             private static bool Matches(IReadOnlyGameplayTagContainer tags, GameplayTagRequirements requirements) =>
                 requirements.IsEmpty || (tags.HasAll(requirements.RequiredTags) && !tags.HasAny(requirements.ForbiddenTags));
-
-            private static GameplayTagRequirements Snapshot(GameplayTagRequirements requirements) =>
-                requirements.IsEmpty ? default : new GameplayTagRequirements(
-                    GameplayEffectContext.SnapshotTags(requirements.ForbiddenTags),
-                    GameplayEffectContext.SnapshotTags(requirements.RequiredTags));
         }
 
         private bool applied;

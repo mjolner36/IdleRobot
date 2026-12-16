@@ -8,16 +8,57 @@ using UnityEngine.Pool;
 
 namespace GameplayAbilitySystem.Abilities
 {
-    [DisallowMultipleComponent]
-    public sealed partial class AbilitySystemComponent : MonoBehaviour
+    [Serializable]
+    public sealed partial class AbilitySystemComponent
     {
-        private ActiveGameplayEffectsContainer activeEffects;
-        private ActiveGameplayEffectsContainer ActiveEffects => activeEffects ??= new ActiveGameplayEffectsContainer(ownedTags);
-        private readonly Dictionary<GameplayAbilitySpecHandle, GameplayAbilitySpec> abilities = new();
+        [SerializeField] private GameplayEffect[] startingEffects = Array.Empty<GameplayEffect>();
+        [SerializeField] private GameplayAbility[] startingAbilities = Array.Empty<GameplayAbility>();
 
-        public AttributeSet AttributeSet => ActiveEffects.Attributes;
-        public IReadOnlyCollection<ActiveGameplayEffectsContainer.ActiveEffect> ActiveGameplayEffects => ActiveEffects.Effects;
+        private readonly ActiveGameplayEffectsContainer activeEffects;
+        private readonly Dictionary<GameplayAbilitySpecHandle, GameplayAbilitySpec> abilities = new();
+        [NonSerialized] private bool initialized;
+
+        public bool IsActive { get; private set; }
+        public AttributeSet AttributeSet => activeEffects.Attributes;
+        public IReadOnlyCollection<ActiveGameplayEffectsContainer.ActiveEffect> ActiveGameplayEffects => activeEffects.Effects;
         public IReadOnlyCollection<GameplayAbilitySpec> ActivatableAbilities => abilities.Values;
+
+        public AbilitySystemComponent() : this(true)
+        {
+        }
+
+        public AbilitySystemComponent(bool initiallyActive)
+        {
+            activeEffects = new ActiveGameplayEffectsContainer(ownedTags);
+            IsActive = initiallyActive;
+        }
+
+        public void Initialize()
+        {
+            if (initialized)
+                return;
+
+            initialized = true;
+            foreach (var effect in startingEffects)
+                ApplyGameplayEffectToSelf(effect);
+            foreach (var ability in startingAbilities)
+                GiveAbility(ability);
+        }
+
+        public void Activate() => IsActive = true;
+
+        public void Deactivate()
+        {
+            // Cancel callbacks must not be able to start another ability while the owner is disabled.
+            IsActive = false;
+            CancelAllAbilities();
+        }
+
+        public void Tick(double deltaTime)
+        {
+            if (IsActive)
+                activeEffects.AdvanceTime(deltaTime);
+        }
 
         public GameplayAbilitySpecHandle GiveAbility(GameplayAbility ability, int level = 1)
         {
@@ -116,11 +157,6 @@ namespace GameplayAbilitySystem.Abilities
                 throw new AggregateException("One or more abilities failed to cancel.", errors);
         }
 
-        private void OnDisable()
-        {
-            CancelAllAbilities();
-        }
-
         public ActiveGameplayEffectHandle ApplyGameplayEffectToSelf(
             GameplayEffect effect,
             IReadOnlyDictionary<GameplayTag, float> setByCaller = null,
@@ -157,20 +193,15 @@ namespace GameplayAbilitySystem.Abilities
             if (target == null)
                 throw new ArgumentNullException(nameof(target));
 
-            return target.ActiveEffects.ApplyEffect(spec, AttributeSet, context);
+            return target.activeEffects.ApplyEffect(spec, AttributeSet, context);
         }
 
         public bool RemoveActiveGameplayEffect(ActiveGameplayEffectHandle handle) =>
-            ActiveEffects.RemoveEffect(handle);
+            activeEffects.RemoveEffect(handle);
 
-        public bool IsEffectActive(ActiveGameplayEffectHandle handle) => ActiveEffects.IsEffectActive(handle);
+        public bool IsEffectActive(ActiveGameplayEffectHandle handle) => activeEffects.IsEffectActive(handle);
 
         public double GetGameplayEffectTimeRemaining(ActiveGameplayEffectHandle handle) =>
-            ActiveEffects.GetRemainingSeconds(handle);
-
-        private void Update()
-        {
-            activeEffects?.AdvanceTime(Time.deltaTime);
-        }
+            activeEffects.GetRemainingSeconds(handle);
     }
 }

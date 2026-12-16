@@ -1,0 +1,6 @@
+{
+    "name": "GameplayAbilitySystem.Editor.Tests",
+    "references": ["GameplayAbilitySystem", "BandoWare.GameplayTags"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

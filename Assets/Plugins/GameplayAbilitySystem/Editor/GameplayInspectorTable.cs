@@ -151,7 +151,7 @@ namespace GameplayAbilitySystem.Editor
 
                 if (spec.IsActive)
                     active++;
-                string tooltip = activation?.Target != null ? "Target  " + activation.Target.name : "";
+                string tooltip = activation?.Target == null ? "" : activation.Target == owner ? "Target  Self" : "Target  Other";
                 if (activation?.IsCommitted == true)
                     tooltip += "\nCommitted";
                 Rows.Add(new Row

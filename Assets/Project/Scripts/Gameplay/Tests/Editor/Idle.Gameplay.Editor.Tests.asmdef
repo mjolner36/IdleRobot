@@ -1,0 +1,10 @@
+{
+    "name": "Idle.Gameplay.Editor.Tests",
+    "references": [
+        "Idle.Gameplay",
+        "GameplayAbilitySystem",
+        "BandoWare.GameplayTags"
+    ],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

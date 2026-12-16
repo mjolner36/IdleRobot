@@ -58,5 +58,9 @@ namespace GameplayAbilitySystem.Effects
         {
             return tags == null ? new GameplayTagContainer() : new GameplayTagContainer(tags);
         }
+
+        internal static GameplayTagRequirements SnapshotRequirements(GameplayTagRequirements requirements) =>
+            requirements.IsEmpty ? default : new GameplayTagRequirements(
+                SnapshotTags(requirements.ForbiddenTags), SnapshotTags(requirements.RequiredTags));
     }
 }

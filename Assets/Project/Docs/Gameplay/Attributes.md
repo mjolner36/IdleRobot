@@ -12,7 +12,7 @@
 
 | Тип | Назначение |
 | --- | --- |
-| [AbilitySystemComponent](../../../Plugins/GameplayAbilitySystem/Runtime/Abilities/AbilitySystemComponent.cs) | Управляет [способностями](Abilities.md), применяет эффекты к себе или цели, предоставляет `AttributeSet` и обновляет контейнер эффектов каждый кадр. |
+| [AbilitySystemComponent](../../../Plugins/GameplayAbilitySystem/Runtime/Abilities/AbilitySystemComponent.cs) | Управляет [способностями](Abilities.md), применяет эффекты к себе или цели, предоставляет `AttributeSet` и обновляет контейнер эффектов при вызове `Tick`. |
 | [AttributeSet](../../../Plugins/GameplayAbilitySystem/Runtime/Attributes/AttributeSet.cs) | Хранит постоянные вклады и расход ресурсов по тегам. При чтении учитывает активные модификаторы. |
 | [ActiveGameplayEffectsContainer](../../../Plugins/GameplayAbilitySystem/Runtime/Effects/ActiveGameplayEffectsContainer.cs) | Выполняет мгновенные эффекты, хранит активные экземпляры и таймеры, управляет повторным применением и снятием. |
 | [AttributeAggregator](../../../Plugins/GameplayAbilitySystem/Runtime/Attributes/AttributeAggregator.cs) | Собирает активные модификаторы одного тега в порядке применения. При запросе учитывает условия источника и цели. |
@@ -24,7 +24,7 @@
 
 1. Откройте [Tools → Gameplay Attributes](../../../Plugins/GameplayAbilitySystem/Editor/GameplayAttributesWindow.cs) и запустите Play Mode. Значения доступны и на паузе.
 2. Выберите персонажа или его дочерний объект в Scene или Hierarchy. Можно также перетащить объект в верхнее поле либо найти его в списке **Scene Objects**. В список входят и неактивные объекты.
-3. Включите **Lock**, чтобы следить за персонажем при смене выделения. **Ping ASC** подсветит владельца атрибутов в Hierarchy. У игрока это обычно `PlayerState`.
+3. Включите **Lock**, чтобы следить за персонажем при смене выделения. **Ping Provider** подсветит в Hierarchy ближайший объект с компонентом, который возвращает ASC. Для дочерней модели игрока это `PlayerCharacter`.
 
 Выбранный объект и **Lock** общие для всех вкладок. Каждая вкладка сохраняет свой поисковый запрос.
 
@@ -35,11 +35,11 @@
 | **Owned Tags** | **Direct** считает прямые выдачи тега, **Total** учитывает также выдачи дочерних тегов. **Direct only** скрывает родителей с нулевым прямым счётчиком. |
 | **Abilities** | Каждая [выдача способности](Abilities.md) с уровнем, тегом, состоянием и кулдауном. `Inactive` означает отсутствие текущей активации. `Tag only` означает блокировку тегом кулдауна без таймера эффекта. |
 
-Окно только читает данные через `AttributeSet`, `ActiveGameplayEffects`, `OwnedTags` и `ActivatableAbilities`. Если список объектов пуст, проверьте наличие `AbilitySystemComponent` в загруженных сценах.
+Окно только читает данные через `AttributeSet`, `ActiveGameplayEffects`, `OwnedTags` и `ActivatableAbilities`. Если список объектов пуст, проверьте наличие компонентов с интерфейсом `IAbilitySystemInterface` в загруженных сценах.
 
 ## Использование ASC
 
-`NPCCharacter` получает ASC со своего объекта, `PlayerCharacter` — через назначенный `PlayerState`. Для обоих используйте `IAbilitySystemInterface.GetAbilitySystemComponent()`. При применении к себе один ASC выступает и источником, и целью.
+`NPCCharacter` создаёт собственный ASC, а `PlayerCharacter` возвращает ASC из `PlayerState`. Для обоих используйте `IAbilitySystemInterface.GetAbilitySystemComponent()`. При применении к себе один ASC выступает и источником, и целью.
 
 Способность выдаётся владельцу через `GiveAbility`. Активный эффект хранится на цели. Например, атакующий может [подготовить и отменить удар](Abilities.md#первый-удар-через-ga_coldstrike). Начальные характеристики и постоянные бонусы можно применять напрямую через ASC.
 
@@ -56,7 +56,7 @@ asc.RemoveActiveGameplayEffect(effectHandle);
 
 Для эффекта на другой цели вызывайте `source.ApplyGameplayEffectToTarget(effect, target)`. Оба участника здесь — ASC. [Пример удара](Damage.md) показывает передачу величин и тегов. Готовый `GameplayEffectSpec` передавайте в `ApplyGameplayEffectSpecToSelf` или `ApplyGameplayEffectSpecToTarget`.
 
-Для симуляции без сцены создайте по одному `new ActiveGameplayEffectsContainer()` на участника. Применяйте `target.ApplyEffect(effect.CreateSpec(), source.Attributes)`, читайте `target.Attributes` и вызывайте `target.AdvanceTime(seconds)` для каждого участника. У компонента это уже делает `Update` с `Time.deltaTime`.
+Для симуляции без сцены создайте по одному `new AbilitySystemComponent()` на участника. Вызывайте `asc.Tick(seconds)` для каждого участника. В сцене это делают `PlayerState` и `NPCCharacter` в `Update` с `Time.deltaTime`.
 
 ## Теги владельца
 
@@ -141,7 +141,8 @@ asc.RemoveLooseGameplayTag(stun);
 [Расчёт модификаторов](../../../Plugins/GameplayAbilitySystem/Runtime/Attributes/AttributeModifierTotals.cs) использует группировку, знакомую по [Path of Exile](https://www.poewiki.net/wiki/Damage#Damage_calculation). Ограничения множителей и приоритет `Override` реализованы в плагине.
 
 ```text
-обычное значение = (база + Σ Flat) × max(0, 1 + Σ Increased) × Π max(0, 1 + Moreᵢ)
+обычное значение = (база + Σ Flat) × max(0, 1 + Σ Increased) × Π max(0, 1 + Moreᵢ) / делитель
+делитель = 1 + Σ DivideAdditive. Если результат неположительный, используется 1.
 ```
 
 | Операция | Что указать в Inspector | Результат |
@@ -149,6 +150,7 @@ asc.RemoveLooseGameplayTag(stun);
 | `Flat` | 20 | Прибавить 20 единиц к базе. |
 | `Increased` | 0,30 и −0,10 | Сложить доли и умножить на 1,20. |
 | `More` | 0,50 и −0,20 | Последовательно умножить на 1,50 и 0,80. |
+| `DivideAdditive` | 0,25 и 0,75 | Разделить на 2. Так можно уменьшать время ожидания. |
 | `Override` | 42, слой 5 | Заменить результат формулы на 42. Только для активных эффектов. |
 
 При базе 100 получается `(100 + 20) × 1,20 × 1,50 × 0,80 = 172,8`. Подходящий `Override` заменяет и базу, и бонусы. Выигрывает больший `Layer`, затем более позднее применение, затем последний модификатор внутри эффекта. Снятие победителя открывает следующий доступный результат. Списание уже полученного урона учитывается отдельно.

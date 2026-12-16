@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec23ccdca6aa4ad4eadebf218f06e088, type: 3}
+  m_Name: ID_Head-Headphones
+  m_EditorClassIdentifier: Idle.Gameplay::Idle.Gameplay.Inventory.ItemDefinition
+  displayName: "\u0413\u043E\u043B\u043E\u0432\u0430 \u2014 \u041D\u0430\u0443\u0448\u043D\u0438\u043A\u0438"
+  itemType:
+    m_Name: Item.Type.BodyPart.Head
+  rarity:
+    m_Name: Item.Rarity.Normal
+  maxStackSize: 1
+  equipSlot:
+    m_Name: Equipment.Slot.Head
+  implicits: []
+  affixes: []
+  bodyPart: {fileID: 11400000, guid: b64ab2e7270da8f4c82e352e64bc9541, type: 2}

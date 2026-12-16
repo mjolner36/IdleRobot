@@ -40,9 +40,39 @@ namespace GameplayAbilitySystem.Effects
         [SerializeField, Tooltip("How to handle another application when Stack Limit is 0.")]
         private GameplayEffectReapplicationPolicy reapplicationPolicy;
 
+        // Runtime definitions contain only fixed, immutable modifiers shared by their applications.
+        private GameplayEffectSpec.Modifier[] runtimeModifiers;
+
         public IReadOnlyGameplayTagContainer AssetTags => assetTags;
         public IReadOnlyGameplayTagContainer GrantedTags => grantedTags;
         public GameplayEffectLifetime Lifetime => lifetime;
+
+        /// <summary>
+        /// Creates a transient definition. Remove its active applications before destroying it.
+        /// The optional tag is checked against the effect owner's live tags on each attribute query.
+        /// </summary>
+        public static GameplayEffect CreateRuntimeInfinite(string name,
+            IReadOnlyList<GameplayEffectModifierDefinition> modifiers, GameplayTag requiredOwnerTag = default)
+        {
+            if (modifiers == null)
+                throw new ArgumentNullException(nameof(modifiers));
+            if (modifiers.Count == 0)
+                throw new ArgumentException("At least one modifier is required.", nameof(modifiers));
+            if (!requiredOwnerTag.IsNone && !requiredOwnerTag.IsValid)
+                throw new ArgumentException("A registered owner tag is required.", nameof(requiredOwnerTag));
+
+            // Validate all inputs before creating a Unity object that the caller must release.
+            var resolved = new GameplayEffectSpec.Modifier[modifiers.Count];
+            for (int i = 0; i < resolved.Length; i++)
+                resolved[i] = modifiers[i].Resolve(name, i, GameplayEffectLifetime.Infinite, null, requiredOwnerTag);
+
+            var effect = CreateInstance<GameplayEffect>();
+            effect.hideFlags = HideFlags.HideAndDontSave;
+            effect.name = name;
+            effect.lifetime = GameplayEffectLifetime.Infinite;
+            effect.runtimeModifiers = resolved;
+            return effect;
+        }
 
         public GameplayEffectSpec CreateSpec(
             IReadOnlyDictionary<GameplayTag, float> setByCaller = null,
@@ -58,7 +88,7 @@ namespace GameplayAbilitySystem.Effects
 
             if (lifetime == GameplayEffectLifetime.Instant && !grantedTags.IsEmpty)
                 throw new InvalidOperationException($"'{name}' cannot grant persistent tags as an Instant effect.");
-            if (modifiers.Length == 0 && executionCalculations.Length == 0 && grantedTags.IsEmpty)
+            if (runtimeModifiers == null && modifiers.Length == 0 && executionCalculations.Length == 0 && grantedTags.IsEmpty)
                 throw new InvalidOperationException($"'{name}' has no modifiers, executions or granted tags.");
             if (executionCalculations.Length != 0 && lifetime != GameplayEffectLifetime.Instant)
                 throw new InvalidOperationException($"'{name}' execution calculations require an Instant effect.");
@@ -67,11 +97,13 @@ namespace GameplayAbilitySystem.Effects
                 if (calculation == null)
                     throw new InvalidOperationException($"'{name}' contains a missing execution calculation.");
 
-            var resolved = modifiers.Length == 0
-                ? Array.Empty<GameplayEffectSpec.Modifier>()
-                : new GameplayEffectSpec.Modifier[modifiers.Length];
-            for (int i = 0; i < resolved.Length; i++)
-                resolved[i] = modifiers[i].Resolve(name, i, lifetime, setByCaller);
+            var resolved = runtimeModifiers ?? Array.Empty<GameplayEffectSpec.Modifier>();
+            if (modifiers.Length > 0)
+            {
+                resolved = new GameplayEffectSpec.Modifier[modifiers.Length];
+                for (int i = 0; i < resolved.Length; i++)
+                    resolved[i] = modifiers[i].Resolve(name, i, lifetime, setByCaller);
+            }
 
             var executions = executionCalculations.Length == 0
                 ? Array.Empty<GameplayEffectExecutionCalculation>()

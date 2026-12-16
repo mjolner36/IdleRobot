@@ -1,4 +1,5 @@
 using System;
+using Idle.Gameplay.Characters;
 using UnityEditor;
 using UnityEngine;
 
@@ -16,6 +17,12 @@ namespace Klepa.Modular.Editor
         public override void OnInspectorGUI()
         {
             EditorGUILayout.LabelField("Сборка Клёпы", EditorStyles.boldLabel);
+            if (Application.isPlaying && Kit.GetComponentInParent<PlayerCharacter>(true) != null)
+            {
+                EditorGUILayout.HelpBox("В режиме игры экипировку игрока задаёт PlayerState.", MessageType.Info);
+                return;
+            }
+
             using (new EditorGUI.DisabledScope(EditorUtility.IsPersistent(Kit)))
             {
                 using (new EditorGUILayout.HorizontalScope())
@@ -58,8 +65,13 @@ namespace Klepa.Modular.Editor
 
         bool RefreshParts()
         {
-            for (int i=0; i<6; i++) if (!Kit.CanEquip(Kit.Current((Slot)i))) return false;
-            for (int i=0; i<6; i++) Kit.Equip(Kit.Current((Slot)i));
+            for (int i = 0; i < KlepaLoadout.SlotCount; ++i)
+            {
+                var part = Kit.Current((Slot)i);
+                if (!Kit.CanEquip(part) || part.slot != (Slot)i) return false;
+            }
+            for (int i = 0; i < KlepaLoadout.SlotCount; ++i)
+                Kit.Equip(Kit.Current((Slot)i));
             return true;
         }
 

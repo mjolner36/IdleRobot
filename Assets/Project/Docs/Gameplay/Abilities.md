@@ -4,11 +4,13 @@
 
 ## Первый удар через GA_ColdStrike
 
-[GA_ColdStrike](../../Data/Gameplay/Abilities/GA_ColdStrike.asset) тратит **10 энергии** и запускает **3 секунды перезарядки** при завершении удара. Включён **Wait For End**. Во время подготовки владелец получает `State.Casting`. В сценах пока нет автоматической выдачи способностей и инициализации ресурсов.
+[GA_ColdStrike](../../Data/Gameplay/Abilities/GA_ColdStrike.asset) тратит **10 энергии** и запускает **3 секунды перезарядки** при завершении удара. Включён **Wait For End**. Во время подготовки владелец получает `State.Casting`.
+
+Для автоматической выдачи добавьте `GE_InitialEnergy` в **Asc → Starting Effects** и `GA_ColdStrike` в **Asc → Starting Abilities** на [префабе игрока](../../Prefabs/Player/PlayerState.prefab). У NPC те же поля доступны в `NPCCharacter`. Пример ниже показывает ручную выдачу и предполагает, что стартовые списки пусты.
 
 ### 1. Подготовьте участников
 
-- Назначьте компонент [PlayerState](../../Scripts/Gameplay/Characters/PlayerState.cs) в поле **Player State** у [PlayerCharacter](../../Scripts/Gameplay/Characters/PlayerCharacter.cs). [NPCCharacter](../../Scripts/Gameplay/Characters/NPCCharacter.cs) получает ASC со своего объекта.
+- При создании [PlayerCharacter](../../Scripts/Gameplay/Characters/PlayerCharacter.cs) игровой [GameMode](../../Scripts/Gameplay/GameMode.cs) передаёт ему [PlayerState](../../Scripts/Gameplay/Characters/PlayerState.cs). Персонаж возвращает ASC этого состояния. [NPCCharacter](../../Scripts/Gameplay/Characters/NPCCharacter.cs) создаёт собственный ASC.
 - Назначьте [GE_InitialEnergy](../../Data/Gameplay/Effects/GE_InitialEnergy.asset) как `initialEnergy`, а `GA_ColdStrike` как `coldStrike`. Для цели создайте [эффект начального здоровья](Attributes.md#начальное-здоровье) на 500 HP и передайте его как `initialLife`.
 - В примерах ниже `player` и `npc` — компоненты персонажей из `Idle.Gameplay.Characters`. Подключите `System.Collections.Generic` и `BandoWare.GameplayTags`. Типы способностей и ASC находятся в `GameplayAbilitySystem.Abilities`, эффекты — в `GameplayAbilitySystem.Effects`.
 

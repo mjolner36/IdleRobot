@@ -9,12 +9,12 @@ using UnityEngine;
 namespace GameplayAbilitySystem.Effects
 {
     [Serializable]
-    internal struct GameplayEffectModifierDefinition
+    public struct GameplayEffectModifierDefinition
     {
         [SerializeField, GameplayTagFilter("Attribute")] internal GameplayTag attribute;
         [SerializeField] internal AttributeOperation operation;
         [SerializeField] internal bool useSetByCaller;
-        [SerializeField, Tooltip("For Increased and More, 0.2 means +20%.")]
+        [SerializeField, Tooltip("For Increased and More, 0.2 means +20%. DivideAdditive adds 0.2 to the divisor.")]
         internal float magnitude;
         [SerializeField, Tooltip("Only used by Override. Higher layers win.")]
         internal int layer;
@@ -23,9 +23,20 @@ namespace GameplayAbilitySystem.Effects
         [SerializeField, Tooltip("Tags required or forbidden on the target during attribute evaluation.")]
         internal GameplayTagRequirements targetTagRequirements;
 
+        public GameplayEffectModifierDefinition(GameplayTag attribute, AttributeOperation operation, float magnitude,
+            GameplayTagRequirements sourceTagRequirements = default, GameplayTagRequirements targetTagRequirements = default)
+        {
+            this = default;
+            this.attribute = attribute;
+            this.operation = operation;
+            this.magnitude = magnitude;
+            this.sourceTagRequirements = GameplayEffectContext.SnapshotRequirements(sourceTagRequirements);
+            this.targetTagRequirements = GameplayEffectContext.SnapshotRequirements(targetTagRequirements);
+        }
+
         internal GameplayEffectSpec.Modifier Resolve(
             string effectName, int index, GameplayEffectLifetime lifetime,
-            IReadOnlyDictionary<GameplayTag, float> setByCaller)
+            IReadOnlyDictionary<GameplayTag, float> setByCaller, GameplayTag requiredOwnerTag = default)
         {
             if (!attribute.IsValid || attribute.IsNone)
                 throw new InvalidOperationException($"'{effectName}' modifier {index} requires a valid attribute tag.");
@@ -43,7 +54,7 @@ namespace GameplayAbilitySystem.Effects
             if (!float.IsFinite(value))
                 throw new InvalidOperationException($"'{effectName}' modifier {index} requires a finite magnitude.");
 
-            return new GameplayEffectSpec.Modifier(this, value);
+            return new GameplayEffectSpec.Modifier(this, value, requiredOwnerTag);
         }
     }
 }

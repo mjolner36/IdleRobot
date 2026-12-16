@@ -12,7 +12,7 @@
 
 Прямое применение обходит проверки способности, оплату и перезарядку. Передайте `Ability.ColdStrike` через `dynamicAssetTags`, чтобы сработали те же условные бонусы. Выберите один способ нанесения удара. Вызов обоих нанесёт урон дважды.
 
-Передайте в метод два ASC и ссылку на `GE_ColdMeleeDamage` из Inspector. Заранее задайте цели [начальное здоровье](Attributes.md#начальное-здоровье). Расчёт `EC_Damage` читает из `SetByCaller` суммы по тегам `DamageType.*`. Ключ `Attribute.Damage` здесь не задаёт базу удара.
+Получите ASC атакующего и цели через `GetAbilitySystemComponent()`. Передайте их в метод вместе со ссылкой на `GE_ColdMeleeDamage` из Inspector. Заранее задайте цели [начальное здоровье](Attributes.md#начальное-здоровье). Расчёт `EC_Damage` читает из `SetByCaller` суммы по тегам `DamageType.*`. Ключ `Attribute.Damage` здесь не задаёт базу удара.
 
 ```csharp
 using System.Collections.Generic;

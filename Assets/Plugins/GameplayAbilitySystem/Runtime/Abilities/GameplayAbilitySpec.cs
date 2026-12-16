@@ -26,18 +26,18 @@ namespace GameplayAbilitySystem.Abilities
 
         internal bool CanActivate(AbilitySystemComponent target, IReadOnlyDictionary<GameplayTag, float> setByCaller)
         {
-            if (checkingActivation || IsActive || !Owner.isActiveAndEnabled || Ability == null)
+            if (checkingActivation || IsActive || !Owner.IsActive || Ability == null)
                 return false;
 
             checkingActivation = true;
             try
             {
                 target = Ability.ResolveTarget(Owner, target);
-                if (!ReferenceEquals(target, null) && (target == null || !target.isActiveAndEnabled))
+                if (target is { IsActive: false })
                     return false;
                 // A custom check may revoke the grant or disable its owner.
                 return !Owner.IsBlockedByActiveAbility(Ability) && Ability.CanActivateAbility(this, target)
-                    && Owner != null && Owner.isActiveAndEnabled && Ability != null
+                    && Owner.IsActive && target is not { IsActive: false } && Ability != null
                     && Owner.FindAbilitySpecFromHandle(Handle) == this
                     && Owner.CheckOrCommitAbility(this, target, setByCaller);
             }

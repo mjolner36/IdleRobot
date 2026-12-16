@@ -94,7 +94,7 @@ namespace GameplayAbilitySystem.Abilities
         public double GetCooldownTimeRemaining(GameplayAbilitySpecHandle handle)
         {
             var cooldown = FindAbilitySpecFromHandle(handle)?.Ability?.CooldownEffect;
-            return cooldown == null ? 0d : ActiveEffects.GetRemainingSecondsForTags(cooldown.GrantedTags);
+            return cooldown == null ? 0d : activeEffects.GetRemainingSecondsForTags(cooldown.GrantedTags);
         }
 
         internal bool CheckOrCommitAbility(GameplayAbilitySpec spec, AbilitySystemComponent target,
@@ -111,13 +111,13 @@ namespace GameplayAbilitySystem.Abilities
 
             var cost = ability.CostEffect != null ? ability.CreateTaggedSpec(ability.CostEffect, setByCaller) : null;
             if (activation == null)
-                return cost == null || ActiveEffects.CanPayCost(cost);
+                return cost == null || activeEffects.CanPayCost(cost);
 
             // Resolve the whole cooldown before changing any resource.
             var timer = cooldown != null ? cooldown.CreateSpec(setByCaller) : null;
             if (cost != null)
             {
-                if (!ActiveEffects.TryPayCost(cost, effect != null ? target?.ActiveEffects : null, effect))
+                if (!activeEffects.TryPayCost(cost, effect != null ? target?.activeEffects : null, effect))
                     return false;
             }
             else if (effect != null)

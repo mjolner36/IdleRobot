@@ -6,6 +6,8 @@ namespace Klepa.Modular
     [DisallowMultipleComponent]
     public sealed class KlepaLoadout : MonoBehaviour
     {
+        public const int SlotCount = (int)Slot.Lenses + 1;
+
         [Serializable]
         public sealed class Mount
         {
@@ -18,14 +20,14 @@ namespace Klepa.Modular
 
         // Permanent renderer children. Joint transforms are never moved or replaced by Equip.
         [SerializeField, HideInInspector] Mount[] mounts = Array.Empty<Mount>();
-        [SerializeField, HideInInspector] KlepaPart[] equipped = new KlepaPart[6];
-        [SerializeField] KlepaPart[] classic = new KlepaPart[6];
-        [SerializeField] KlepaPart[] ring = new KlepaPart[6];
+        [SerializeField, HideInInspector] KlepaPart[] equipped = new KlepaPart[SlotCount];
+        [SerializeField] KlepaPart[] classic = new KlepaPart[SlotCount];
+        [SerializeField] KlepaPart[] ring = new KlepaPart[SlotCount];
 
         static KlepaPart Get(KlepaPart[] parts, Slot slot)
         {
             int index = (int)slot;
-            return parts != null && index >= 0 && index < parts.Length && index < 6 ? parts[index] : null;
+            return parts != null && (uint)index < SlotCount && index < parts.Length ? parts[index] : null;
         }
 
         public KlepaPart Current(Slot slot) => Get(equipped, slot);
@@ -40,7 +42,8 @@ namespace Klepa.Modular
 
         public bool CanEquip(KlepaPart part)
         {
-            if (!part || (uint)part.slot >= 6 || part.pieces == null || part.pieces.Length == 0)
+            if (!part || (uint)part.slot >= SlotCount || (int)part.slot >= equipped.Length ||
+                part.pieces == null || part.pieces.Length == 0)
                 return false;
             for (int i = 0; i < part.pieces.Length; ++i)
             {
@@ -69,21 +72,20 @@ namespace Klepa.Modular
 
         public bool SetVariant(Slot slot, bool alternate)
         {
-            if ((uint)slot >= 6) return false;
             var part = Option(slot, alternate);
             return part && part.slot == slot && Equip(part);
         }
 
-        // Validate the complete selection before applying any changes.
+        // All 64 six-bit demo presets use the same pair of lenses from the classic set.
         public bool SetPreset(int mask)
         {
             if ((uint)mask >= 64) return false;
-            for (int i = 0; i < 6; ++i)
+            for (int i = 0; i < SlotCount; ++i)
             {
                 var p = Option((Slot)i, (mask & (1 << i)) != 0);
                 if (!CanEquip(p) || (int)p.slot != i) return false;
             }
-            for (int i = 0; i < 6; ++i)
+            for (int i = 0; i < SlotCount; ++i)
                 Apply(Option((Slot)i, (mask & (1 << i)) != 0));
             return true;
         }
@@ -126,12 +128,12 @@ namespace Klepa.Modular
 #if UNITY_EDITOR
         public void Configure(Mount[] sockets, KlepaPart[] standard, KlepaPart[] sport)
         {
-            if (sockets == null || standard.Length != 6 || sport.Length != 6)
-                throw new ArgumentException("Klepa requires six part slots.");
+            if (sockets == null || standard?.Length != SlotCount || sport?.Length != SlotCount)
+                throw new ArgumentException($"Klepa requires {SlotCount} part slots.");
             mounts = sockets;
             classic = standard;
             ring = sport;
-            equipped = new KlepaPart[6];
+            equipped = new KlepaPart[SlotCount];
             if (!SetPreset(4)) throw new ArgumentException("Incompatible Klepa parts.");
         }
 #endif

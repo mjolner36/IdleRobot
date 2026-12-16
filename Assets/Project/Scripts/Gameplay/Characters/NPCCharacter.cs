@@ -3,12 +3,17 @@ using UnityEngine;
 
 namespace Idle.Gameplay.Characters
 {
-    [RequireComponent(typeof(AbilitySystemComponent))]
     public sealed class NPCCharacter : BaseCharacter
     {
-        public override AbilitySystemComponent GetAbilitySystemComponent()
-        {
-            return GetComponent<AbilitySystemComponent>();
-        }
+        [SerializeField] private AbilitySystemComponent asc = new(initiallyActive: false);
+
+        public AbilitySystemComponent ASC => asc;
+
+        private void Awake() => asc.Initialize();
+        private void OnEnable() => asc.Activate();
+        private void Update() => asc.Tick(Time.deltaTime);
+        private void OnDisable() => asc.Deactivate();
+
+        public override AbilitySystemComponent GetAbilitySystemComponent() => asc;
     }
 }

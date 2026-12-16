@@ -5,6 +5,7 @@ namespace GameplayAbilitySystem.Attributes
         Flat,
         Increased,
         More,
-        Override
+        Override,
+        DivideAdditive
     }
 }

@@ -3,8 +3,17 @@ using UnityEngine;
 
 namespace Klepa.Modular
 {
-    // Order is also the bit layout of the optional demo presets.
-    public enum Slot { Head, Body, RightArm, LeftArm, RightLeg, LeftLeg }
+    // Serialized indices. The first six slots also encode the demo preset bits.
+    public enum Slot
+    {
+        Head = 0,
+        Body = 1,
+        RightArm = 2,
+        LeftArm = 3,
+        RightLeg = 4,
+        LeftLeg = 5,
+        Lenses = 6
+    }
 
     [CreateAssetMenu(menuName = "Klepa/Part", fileName = "KlepaPart")]
     public sealed class KlepaPart : ScriptableObject

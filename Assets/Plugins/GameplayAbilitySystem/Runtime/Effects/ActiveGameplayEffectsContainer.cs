@@ -75,7 +75,7 @@ namespace GameplayAbilitySystem.Effects
                 var tag = modifier.Attribute;
                 if (!aggregators.TryGetValue(tag, out var aggregator))
                 {
-                    aggregator = new AttributeAggregator();
+                    aggregator = new AttributeAggregator(ownedTags);
                     aggregators.Add(tag, aggregator);
                 }
                 aggregator.Add(handle, modifier);
@@ -91,7 +91,7 @@ namespace GameplayAbilitySystem.Effects
             try
             {
                 foreach (var modifier in spec.Modifiers)
-                    if (modifier.Matches(context))
+                    if (modifier.Matches(context, ownedTags))
                         Attributes.AddPermanent(modifier);
 
                 var execution = new GameplayEffectExecution(spec, source, Attributes, context);
@@ -135,7 +135,7 @@ namespace GameplayAbilitySystem.Effects
                         throw new InvalidOperationException($"Cost '{cost.Definition.name}' requires negative Flat modifiers.");
 
                     float price = -modifier.Magnitude;
-                    if (modifier.Matches(context) && Attributes.Spend(modifier.Attribute, price) < price)
+                    if (modifier.Matches(context, ownedTags) && Attributes.Spend(modifier.Attribute, price) < price)
                         return false;
                 }
 

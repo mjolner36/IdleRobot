@@ -15,13 +15,6 @@ MonoBehaviour:
   slot: 0
   displayName: "\u041D\u0430\u0443\u0448\u043D\u0438\u043A\u0438"
   pieces:
-  - socket: Lenses
-    layer: 0
-    mesh: {fileID: 4300000, guid: 1b87b01aa7cc4bc45af4f448f5779216, type: 2}
-    material: {fileID: 2100000, guid: 850aff45adf099c49a87ae1fe7bb11bf, type: 2}
-    localPosition: {x: 0, y: 0, z: 0}
-    localEuler: {x: 0, y: 0, z: 0}
-    localScale: {x: 1, y: 1, z: 1}
   - socket: Head
     layer: 0
     mesh: {fileID: 4300000, guid: 1bed7f10c41e12641be949ac67290b8f, type: 2}

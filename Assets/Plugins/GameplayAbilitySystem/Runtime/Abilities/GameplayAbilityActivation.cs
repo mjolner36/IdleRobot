@@ -31,9 +31,7 @@ namespace GameplayAbilitySystem.Abilities
 
         internal bool Commit(bool completing)
         {
-            if (!IsActive || Owner == null || !Owner.isActiveAndEnabled || Spec.Ability == null)
-                return false;
-            if (!ReferenceEquals(Target, null) && (Target == null || !Target.isActiveAndEnabled))
+            if (!IsActive || !Owner.IsActive || Target is { IsActive: false } || Spec.Ability == null)
                 return false;
 
             var effect = completing ? Spec.Ability.CreateCompletionEffect(this) : null;
