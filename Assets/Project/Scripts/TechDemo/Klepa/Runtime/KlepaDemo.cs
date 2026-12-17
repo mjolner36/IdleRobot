@@ -83,6 +83,10 @@ namespace Klepa.Modular
             if (!robot) return;
             boots[0] = robot.GetSocket("Boot.R");
             boots[1] = robot.GetSocket("Boot.L");
+            if (animator)
+            {
+                animator.Play(Motions[motion], 0, 0f);
+            }
         }
 
         void LateUpdate()
