@@ -1,0 +1,6 @@
+{
+    "name": "AnimationMontage.Editor.Tests",
+    "references": ["AnimationMontage"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

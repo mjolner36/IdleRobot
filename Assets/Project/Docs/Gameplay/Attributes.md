@@ -1,49 +1,49 @@
-# Атрибуты и эффекты IdleRobots
+# Attributes and effects in IdleRobots
 
-Система работает локально. Как в [Unreal GAS](https://dev.epicgames.com/documentation/unreal-engine/gameplay-effects-for-the-gameplay-ability-system-in-unreal-engine), эффекты применяются через Ability System Component (ASC). В IdleRobots атрибуты определяются тегами. Итоговое значение вычисляется для конкретного запроса, поэтому один и тот же `Attribute.Damage` может давать разные бонусы для холода и огня.
+The system runs locally. As in [Unreal GAS](https://dev.epicgames.com/documentation/unreal-engine/gameplay-effects-for-the-gameplay-ability-system-in-unreal-engine), the Ability System Component (ASC) applies effects. In IdleRobots, tags identify attributes. The system calculates the final value for each query, so the same `Attribute.Damage` attribute can grant different bonuses to cold and fire damage.
 
-## Граница между игрой и плагином
+## Game and plugin responsibilities
 
-[Плагин Gameplay Ability System](../../../Plugins/GameplayAbilitySystem/README.md) содержит общую логику в сборке `GameplayAbilitySystem` и инструменты Unity в `GameplayAbilitySystem.Editor`. Обе сборки используют `BandoWare.GameplayTags`. В игровом коде подключайте пространства имён `GameplayAbilitySystem.Abilities`, `GameplayAbilitySystem.Attributes` и `GameplayAbilitySystem.Effects` по мере необходимости.
+The [Gameplay Ability System plugin](../../../Plugins/GameplayAbilitySystem/README.md) provides shared logic in the `GameplayAbilitySystem` assembly and Unity tools in `GameplayAbilitySystem.Editor`. Both assemblies use `BandoWare.GameplayTags`. In game code, import the `GameplayAbilitySystem.Abilities`, `GameplayAbilitySystem.Attributes` and `GameplayAbilitySystem.Effects` namespaces as needed.
 
-Персонажи и правила урона относятся к сборке `Idle.Gameplay`. Их код находится в [Scripts/Gameplay](../../Scripts/Gameplay/), настройки — в [Data/Gameplay](../../Data/Gameplay/). Добавляйте игровые правила через наследование и назначение ассетов. Плагин не должен ссылаться на сборку игры.
+Characters and damage rules belong to the `Idle.Gameplay` assembly. Their code lives in [Scripts/Gameplay](../../Scripts/Gameplay/) and their settings in [Data/Gameplay](../../Data/Gameplay/). Add game rules by deriving classes and assigning assets. Keep the plugin independent of the game assembly.
 
-## Кто хранит состояние
+## State ownership
 
-| Тип | Назначение |
+| Type | Responsibility |
 | --- | --- |
-| [AbilitySystemComponent](../../../Plugins/GameplayAbilitySystem/Runtime/Abilities/AbilitySystemComponent.cs) | Управляет [способностями](Abilities.md), применяет эффекты к себе или цели, предоставляет `AttributeSet` и обновляет контейнер эффектов при вызове `Tick`. |
-| [AttributeSet](../../../Plugins/GameplayAbilitySystem/Runtime/Attributes/AttributeSet.cs) | Хранит постоянные вклады и расход ресурсов по тегам. При чтении учитывает активные модификаторы. |
-| [ActiveGameplayEffectsContainer](../../../Plugins/GameplayAbilitySystem/Runtime/Effects/ActiveGameplayEffectsContainer.cs) | Выполняет мгновенные эффекты, хранит активные экземпляры и таймеры, управляет повторным применением и снятием. |
-| [AttributeAggregator](../../../Plugins/GameplayAbilitySystem/Runtime/Attributes/AttributeAggregator.cs) | Собирает активные модификаторы одного тега в порядке применения. При запросе учитывает условия источника и цели. |
-| [GameplayEffect](../../../Plugins/GameplayAbilitySystem/Runtime/Effects/GameplayEffect.cs) | Общий ScriptableObject с настройками. Хранится в [Data/Gameplay/Effects](../../Data/Gameplay/Effects/). |
-| [GameplayEffectSpec](../../../Plugins/GameplayAbilitySystem/Runtime/Effects/GameplayEffectSpec.cs) | Одно применение. Фиксирует величины, условия, теги и параметры удара. Сами атрибуты читаются при расчёте. |
-| [GameplayEffectContext](../../../Plugins/GameplayAbilitySystem/Runtime/Effects/GameplayEffectContext.cs) | Снимок тегов источника и цели для проверки условий. |
+| [AbilitySystemComponent](../../../Plugins/GameplayAbilitySystem/Runtime/Abilities/AbilitySystemComponent.cs) | Manages [abilities](Abilities.md), applies effects to itself or a target, exposes the `AttributeSet` and updates the effects container when you call `Tick`. |
+| [AttributeSet](../../../Plugins/GameplayAbilitySystem/Runtime/Attributes/AttributeSet.cs) | Tracks permanent contributions and resource spending by tag. Applies active modifiers when reading a value. |
+| [ActiveGameplayEffectsContainer](../../../Plugins/GameplayAbilitySystem/Runtime/Effects/ActiveGameplayEffectsContainer.cs) | Executes instant effects, stores active instances and timers, and handles reapplication and removal. |
+| [AttributeAggregator](../../../Plugins/GameplayAbilitySystem/Runtime/Attributes/AttributeAggregator.cs) | Collects active modifiers for one tag in application order. Checks source and target conditions for each query. |
+| [GameplayEffect](../../../Plugins/GameplayAbilitySystem/Runtime/Effects/GameplayEffect.cs) | A shared ScriptableObject that holds effect settings. Store these assets in [Data/Gameplay/Effects](../../Data/Gameplay/Effects/). |
+| [GameplayEffectSpec](../../../Plugins/GameplayAbilitySystem/Runtime/Effects/GameplayEffectSpec.cs) | Represents one application. Captures magnitudes, conditions, tags and hit parameters. The calculation reads attribute values at execution time. |
+| [GameplayEffectContext](../../../Plugins/GameplayAbilitySystem/Runtime/Effects/GameplayEffectContext.cs) | Captures source and target tags for condition checks. |
 
-## Просмотр ASC в Unity
+## Inspecting the ASC in Unity
 
-1. Откройте [Tools → Gameplay Attributes](../../../Plugins/GameplayAbilitySystem/Editor/GameplayAttributesWindow.cs) и запустите Play Mode. Значения доступны и на паузе.
-2. Выберите персонажа или его дочерний объект в Scene или Hierarchy. Можно также перетащить объект в верхнее поле либо найти его в списке **Scene Objects**. В список входят и неактивные объекты.
-3. Включите **Lock**, чтобы следить за персонажем при смене выделения. **Ping Provider** подсветит в Hierarchy ближайший объект с компонентом, который возвращает ASC. Для дочерней модели игрока это `PlayerCharacter`.
+1. Open [Tools → Gameplay Attributes](../../../Plugins/GameplayAbilitySystem/Editor/GameplayAttributesWindow.cs) and enter Play Mode. Values remain visible while the game is paused.
+2. Select a character or one of its children in the Scene view or Hierarchy. You can also drag the object into the top field or find it in the **Scene Objects** list, which includes inactive objects.
+3. Enable **Lock** to keep tracking the same character when the selection changes. **Ping Provider** highlights the nearest object in the Hierarchy with a component that returns the ASC. For a model under the player, that component is `PlayerCharacter`.
 
-Выбранный объект и **Lock** общие для всех вкладок. Каждая вкладка сохраняет свой поисковый запрос.
+All tabs share the selected object and the **Lock** setting. Each tab keeps its own search query.
 
-| Вкладка | Что показывает |
+| Tab | Contents |
 | --- | --- |
-| **Attributes** | **Current** выводит `AttributeSet.TryGetValue` с тегами владельца, активными эффектами и расходом ресурсов. **Assigned only** скрывает незаданные атрибуты (`—`), сохраняя нули. У `Attribute.Damage` нет базы и тегов конкретного [удара](Damage.md). |
-| **Effects** | Каждый активный экземпляр эффекта, его теги `Granted Tags`, длительность и остаток времени. У бессрочных эффектов стоит `Infinite`. Мгновенные эффекты в список не попадают. Наведите курсор на строку, чтобы увидеть идентификатор экземпляра. |
-| **Owned Tags** | **Direct** считает прямые выдачи тега, **Total** учитывает также выдачи дочерних тегов. **Direct only** скрывает родителей с нулевым прямым счётчиком. |
-| **Abilities** | Каждая [выдача способности](Abilities.md) с уровнем, тегом, состоянием и кулдауном. `Inactive` означает отсутствие текущей активации. `Tag only` означает блокировку тегом кулдауна без таймера эффекта. |
+| **Attributes** | **Current** shows the result of `AttributeSet.TryGetValue` with the owner's tags, active effects and resource spending. **Assigned only** hides unassigned attributes (`—`) and keeps zero values visible. The query for `Attribute.Damage` has no base value or tags for a particular [hit](Damage.md). |
+| **Effects** | Each active effect instance, its `Granted Tags`, duration and time remaining. Effects without an expiry show `Infinite`. The list excludes instant effects. Hover over a row to see its instance ID. |
+| **Owned Tags** | **Direct** counts grants of the exact tag. **Total** also counts grants of child tags. **Direct only** hides parents whose direct count is zero. |
+| **Abilities** | Each [ability grant](Abilities.md) with its level, tag, state and cooldown. `Inactive` means no activation is in progress. `Tag only` means a cooldown tag blocks the ability without a corresponding effect timer. |
 
-Окно только читает данные через `AttributeSet`, `ActiveGameplayEffects`, `OwnedTags` и `ActivatableAbilities`. Если список объектов пуст, проверьте наличие компонентов с интерфейсом `IAbilitySystemInterface` в загруженных сценах.
+The window is read-only. It reads from `AttributeSet`, `ActiveGameplayEffects`, `OwnedTags` and `ActivatableAbilities`. If the object list is empty, check the loaded scenes for components that implement `IAbilitySystemInterface`.
 
-## Использование ASC
+## Using the ASC
 
-`NPCCharacter` создаёт собственный ASC, а `PlayerCharacter` возвращает ASC из `PlayerState`. Для обоих используйте `IAbilitySystemInterface.GetAbilitySystemComponent()`. При применении к себе один ASC выступает и источником, и целью.
+`NPCCharacter` creates its own ASC. `PlayerCharacter` returns the ASC from `PlayerState`. Use `IAbilitySystemInterface.GetAbilitySystemComponent()` for both. When an ASC applies an effect to itself, it serves as both source and target.
 
-Способность выдаётся владельцу через `GiveAbility`. Активный эффект хранится на цели. Например, атакующий может [подготовить и отменить удар](Abilities.md#первый-удар-через-ga_coldstrike). Начальные характеристики и постоянные бонусы можно применять напрямую через ASC.
+Use `GiveAbility` to grant an ability to its owner. The target stores the active effect. For example, an attacker can [prepare and cancel a hit](Abilities.md#first-attack-with-ga_coldstrike). You can apply initial stats and permanent bonuses directly through the ASC.
 
-В примере ниже `character` — персонаж при создании, `initialLife` — [мгновенный эффект здоровья](#начальное-здоровье), `buff` — временное усиление. Сохраните `effectHandle` до момента снятия усиления.
+In the example below, `character` is a newly created character, `initialLife` is an [instant health effect](#initial-health) and `buff` is a temporary bonus. Keep `effectHandle` until you remove the buff.
 
 ```csharp
 var asc = character.GetAbilitySystemComponent();
@@ -54,19 +54,19 @@ asc.AttributeSet.TryGetValue(life, out float currentLife);
 asc.RemoveActiveGameplayEffect(effectHandle);
 ```
 
-Для эффекта на другой цели вызывайте `source.ApplyGameplayEffectToTarget(effect, target)`. Оба участника здесь — ASC. [Пример удара](Damage.md) показывает передачу величин и тегов. Готовый `GameplayEffectSpec` передавайте в `ApplyGameplayEffectSpecToSelf` или `ApplyGameplayEffectSpecToTarget`.
+To apply an effect to another target, call `source.ApplyGameplayEffectToTarget(effect, target)`. Both participants are ASCs. The [hit example](Damage.md) shows how to pass magnitudes and tags. If you already have a `GameplayEffectSpec`, pass it to `ApplyGameplayEffectSpecToSelf` or `ApplyGameplayEffectSpecToTarget`.
 
-Для симуляции без сцены создайте по одному `new AbilitySystemComponent()` на участника. Вызывайте `asc.Tick(seconds)` для каждого участника. В сцене это делают `PlayerState` и `NPCCharacter` в `Update` с `Time.deltaTime`.
+To simulate the interaction without a scene, create one `new AbilitySystemComponent()` per participant. Call `asc.Tick(seconds)` for each participant. In a scene, `PlayerState` and `NPCCharacter` call this method from `Update` with `Time.deltaTime`.
 
-## Теги владельца
+## Owned tags
 
-[ASC](../../../Plugins/GameplayAbilitySystem/Runtime/Abilities/AbilitySystemComponent.Tags.cs) объединяет теги из трёх источников. Свойство `OwnedTags` открывает их для чтения. Каждый источник добавляет свой вклад, включая родительские теги.
+The [ASC](../../../Plugins/GameplayAbilitySystem/Runtime/Abilities/AbilitySystemComponent.Tags.cs) combines tags from three sources. The `OwnedTags` property provides read access. Each source contributes to the counts of the tag and its parents.
 
-| Источник | Как выдать и снять |
+| Source | Grant and removal |
 | --- | --- |
-| Игровой код | Соедините каждый `AddLooseGameplayTag(tag)` с вызовом `RemoveLooseGameplayTag(tag)`. Снять таким способом тег эффекта или способности нельзя. |
-| Действующий эффект | Заполните **Granted Tags** у `Duration` или `Infinite`. Тег действует до истечения или снятия эффекта. Допустим эффект только с тегами. |
-| Активная способность | Укажите **Activation Owned Tags** в [настройках способности](Abilities.md#теги-и-блокировка). Вклад снимается при завершении или отмене запуска. |
+| Game code | Pair each `AddLooseGameplayTag(tag)` call with `RemoveLooseGameplayTag(tag)`. This method can only remove loose tags. Tags from effects and abilities keep their counts. |
+| Active effect | Set **Granted Tags** on a `Duration` or `Infinite` effect. The tag lasts until the effect expires or you remove it. An effect can grant tags alone. |
+| Active ability | Set **Activation Owned Tags** in the [ability settings](Abilities.md#tags-and-blocking). The contribution ends when the activation finishes or you cancel it. |
 
 ```csharp
 var stun = GameplayTagManager.RequestTag("State.Stunned");
@@ -76,109 +76,109 @@ int sources = asc.GetGameplayTagCount(stun);
 asc.RemoveLooseGameplayTag(stun);
 ```
 
-Если оглушение дают два эффекта, после снятия первого счётчик снизится с 2 до 1. `HasMatchingGameplayTag(stun)` останется истинным. Запрос родителя `State` также учтёт `State.Casting`. Для точного числа добавлений одного тега используйте `asc.OwnedTags.GetExplicitTagCount(stun)`.
+If two effects grant a stun, removing the first reduces the count from 2 to 1. `HasMatchingGameplayTag(stun)` still returns true. A query for the parent `State` also counts `State.Casting`. For the direct count of one tag, use `asc.OwnedTags.GetExplicitTagCount(stun)`.
 
-## Добавление тега
+## Adding a tag
 
-Выйдите из Play Mode и откройте **Tools → Gameplay Tags → + Add Tag**. Введите полное имя в `Name`, например `Attribute.Armor`, и при необходимости заполните `Comment`. В `Source File` выберите файл или `New File`. Нажмите **Add**. Родительские ветки создаются автоматически. Новый тег сразу доступен в Inspector.
+Exit Play Mode and open **Tools → Gameplay Tags → + Add Tag**. Enter the full name in `Name`, for example `Attribute.Armor`, and optionally fill in `Comment`. In `Source File`, select an existing file or `New File`. Click **Add**. The tool creates parent branches automatically. The new tag is immediately available in the Inspector.
 
-Для дочернего тега нажмите **+** справа от **Edit** в строке родителя. К имени родителя уже добавлена точка. Например, для `DamageType.Elemental.Arcane` выберите **+** у `DamageType.Elemental`, допишите `Arcane` и нажмите **Add**. В `Source File` подставляется файл родителя или первый найденный файл его дочерних тегов. Выбор можно изменить.
+To add a child tag, click **+** to the right of **Edit** on the parent's row. The form appends a period to the parent's name. For example, to create `DamageType.Elemental.Arcane`, click **+** next to `DamageType.Elemental`, type `Arcane` and click **Add**. The default `Source File` is the parent's file or the first file the tool finds for its children. You can choose a different file.
 
-В [ProjectSettings/GameplayTags](../../../../ProjectSettings/GameplayTags/) атрибуты хранятся в `Attributes.json`, типы урона в `DamageTypes.json`, теги атак, способностей и параметров в `Combat.json`. Поиск работает по полному имени тега и названию файла. Перед удалением через **− → Delete** проверьте ссылки в эффектах и коде.
+In [ProjectSettings/GameplayTags](../../../../ProjectSettings/GameplayTags/), `Attributes.json` holds attributes, `DamageTypes.json` holds damage types and `Combat.json` holds attack, ability and parameter tags. Search matches the full tag name and the file name. Before using **− → Delete**, check for references in effects and code.
 
-Если внизу окна появилась кнопка **Reload Scripts**, нажмите её один раз после всех правок перед входом в Play Mode. Это обновит ссылки на теги в уже загруженных ассетах при отключённом Domain Reload.
+If **Reload Scripts** appears at the bottom of the window, click it once after all edits and before entering Play Mode. This refreshes tag references in loaded assets when Domain Reload is disabled.
 
-## Переименование и комментарии
+## Renaming tags and editing comments
 
-В **Tools → Gameplay Tags** нажмите **Edit** в нужной строке или дважды щёлкните по тегу. Форма откроется под поиском. Пока она открыта, дерево внизу можно фильтровать и прокручивать. Измените полное имя в `Name` или описание в `Comment`. Нажмите **Save** для сохранения или **Cancel** для отмены.
+In **Tools → Gameplay Tags**, click **Edit** on a row or double-click a tag. The form opens below the search field. You can still filter and scroll the tree below it. Change the full name in `Name` or the description in `Comment`. Click **Save** to apply the changes or **Cancel** to discard them.
 
-При переименовании ветки форма покажет число дочерних тегов, которые тоже будут переименованы. Если один тег объявлен в нескольких JSON-файлах, изменения применяются ко всем его объявлениям. Теги, объявленные в C#, редактируются в коде.
+When you rename a branch, the form shows how many child tags will also change. If multiple JSON files declare the same tag, the tool updates every declaration. Edit tags declared in C# directly in code.
 
-Например, после переименования `Attribute.Armor` в `Attribute.Plating` оба вызова `GameplayTagManager.RequestTag` вернут один тег с именем `Attribute.Plating`. Старое имя хранится в `FormerNames` рядом с новым. Не удаляйте этот список, пока остаются ссылки в коде, ассетах или сохранениях. Для возврата прежнего имени снова используйте **Edit**.
+For example, after renaming `Attribute.Armor` to `Attribute.Plating`, calling `GameplayTagManager.RequestTag` with either name returns the same tag named `Attribute.Plating`. The old name stays in `FormerNames` alongside the new name. Keep this list while code, assets or saved games still reference old names. To restore the previous name, use **Edit** again.
 
-Перенаправления работают при загрузке одиночных тегов и контейнеров в редакторе и игре. Сравнение произвольных строк, например `tag.Name == "Attribute.Armor"`, останется сравнением со старым текстом. Сравнивайте сами теги. Если переносите тег к другому родителю, проверьте условия эффектов, зависящие от иерархии.
+Redirects apply when the editor or game loads individual tags and tag containers. A string comparison such as `tag.Name == "Attribute.Armor"` still checks the old text. Compare the tags themselves. If you move a tag to a different parent, review effect conditions that depend on the hierarchy.
 
-## Создание эффекта
+## Creating an effect
 
-1. Проверьте нужный тег в [GameplayTags](../../../../ProjectSettings/GameplayTags/). Для нового атрибута используйте ветку `Attribute.*`.
-2. В папке эффектов выберите **Create → Gameplay → Gameplay Effect**. Назовите ассет с префиксом `GE_`.
-3. Выберите время действия. В **Modifiers** задайте атрибут и операцию. Для **Magnitude Source → Constant** укажите величину в **Magnitude**. Для **Set By Caller** передайте значение в словаре по тегу самого атрибута.
-4. Если бонус условный, заполните требования к источнику или цели. Должны присутствовать все обязательные теги и отсутствовать все запрещённые. Холод `DamageType.Elemental.Cold` удовлетворяет требованию `DamageType.Elemental`.
+1. Check the required tag in [GameplayTags](../../../../ProjectSettings/GameplayTags/). Use the `Attribute.*` branch for a new attribute.
+2. In the effects folder, choose **Create → Gameplay → Gameplay Effect**. Give the asset a name starting with `GE_`.
+3. Choose a lifetime. In **Modifiers**, set the attribute and operation. For **Magnitude Source → Constant**, enter the amount in **Magnitude**. For **Set By Caller**, pass the amount in a dictionary keyed by the attribute's own tag.
+4. For a conditional bonus, set source or target requirements. All required tags must be present and all blocked tags must be absent. The cold damage tag `DamageType.Elemental.Cold` satisfies a requirement for `DamageType.Elemental`.
 
-## Начальное здоровье
+## Initial health
 
-Для примеров с 500 HP создайте отдельный эффект, например `GE_InitialLife`. Готового ассета начального здоровья в проекте пока нет.
+For examples that start at 500 HP, create a separate effect such as `GE_InitialLife`. The project does not yet include an initial health asset.
 
-| Поле в Inspector | Значение |
+| Inspector field | Value |
 | --- | --- |
 | **Lifetime** | `Instant` |
-| **Modifiers** | Один элемент |
+| **Modifiers** | One entry |
 | **Attribute** | `Attribute.CurrentLife` |
 | **Operation** | `Flat` |
 | **Magnitude Source** | `Constant` |
 | **Magnitude** | `500` |
 
-Оставьте требования по тегам и список **Execution Calculations** пустыми. Примените эффект один раз при создании цели через `target.ApplyGameplayEffectToSelf(initialLife)`. Каждое повторное применение добавляет ещё 500 HP. `Attribute.MaximumLife` пока не задаёт начальное здоровье и не ограничивает его.
+Leave the tag requirements and the **Execution Calculations** list empty. Apply the effect once when creating the target with `target.ApplyGameplayEffectToSelf(initialLife)`. Each further application adds another 500 HP. `Attribute.MaximumLife` currently neither sets initial health nor caps it.
 
-## Время действия
+## Effect lifetime
 
-| Режим | Поведение |
+| Mode | Behavior |
 | --- | --- |
-| `Instant` | Проверяет условия один раз, добавляет постоянные вклады и выполняет расчёты. Возвращает пустой дескриптор. |
-| `Infinite` | Проверяет условия при чтении. Действует до снятия. |
-| `Duration` | Работает как `Infinite` и снимается по таймеру. Длительность должна быть конечной и больше нуля. |
+| `Instant` | Checks conditions once, adds permanent contributions and runs calculations. Returns an empty handle. |
+| `Infinite` | Checks conditions each time a value is read. Stays active until removed. |
+| `Duration` | Works like `Infinite` and expires on a timer. The duration must be finite and greater than zero. |
 
-При передаче ассета ASC создаёт новый `GameplayEffectSpec`. Результат `effect.CreateSpec(...)` рассчитан на одну попытку применения. При повторной атаке создайте новый экземпляр. [GameplayAbilitySpec](Abilities.md#что-хранится-на-asc) при этом сохраняется до отзыва способности.
+When you pass an asset, the ASC creates a new `GameplayEffectSpec`. The result of `effect.CreateSpec(...)` is valid for one application attempt. Create a fresh instance for each attack. The [GameplayAbilitySpec](Abilities.md#what-the-asc-stores) persists until you revoke the ability.
 
-У мгновенного эффекта изменения цели фиксируются после успешного завершения всех расчётов. Ошибка во второй операции отменяет и первую.
+An instant effect commits changes to the target only after all calculations succeed. If the second operation fails, the first rolls back too.
 
-**Asset Tags** и `dynamicAssetTags` описывают применение эффекта. Например, атака с `Attack.Melee` не выдаёт владельцу постоянный тег ближнего боя. Для действующего статуса используйте **Granted Tags**. Эффект `Instant` не может выдавать такие теги.
+**Asset Tags** and `dynamicAssetTags` describe an effect application. For example, an attack with `Attack.Melee` leaves the owner's permanent tags unchanged. Use **Granted Tags** for an ongoing status. An `Instant` effect cannot grant these tags.
 
-При мгновенном применении ASC объединяет теги владельцев источника и цели с переданным `GameplayEffectContext`. Теги эффекта и способности дополняют сторону источника. При чтении атрибута без контекста обе стороны относятся к владельцу. Если передать контекст прямо в `TryGetValue` или `EvaluateWithBaseValue`, используются теги этого запроса.
+When applying an instant effect, the ASC combines the tags owned by the source and target with the supplied `GameplayEffectContext`. Effect and ability tags contribute to the source side. Reading an attribute without a context uses the owner's tags for both sides. Passing a context directly to `TryGetValue` or `EvaluateWithBaseValue` uses the tags for that query.
 
-## Формула и приоритет
+## Formula and precedence
 
-[Расчёт модификаторов](../../../Plugins/GameplayAbilitySystem/Runtime/Attributes/AttributeModifierTotals.cs) использует группировку, знакомую по [Path of Exile](https://www.poewiki.net/wiki/Damage#Damage_calculation). Ограничения множителей и приоритет `Override` реализованы в плагине.
+The [modifier calculation](../../../Plugins/GameplayAbilitySystem/Runtime/Attributes/AttributeModifierTotals.cs) groups modifiers much like [Path of Exile](https://www.poewiki.net/wiki/Damage#Damage_calculation). The plugin sets the multiplier limits and the precedence of `Override`.
 
 ```text
-обычное значение = (база + Σ Flat) × max(0, 1 + Σ Increased) × Π max(0, 1 + Moreᵢ) / делитель
-делитель = 1 + Σ DivideAdditive. Если результат неположительный, используется 1.
+normal value = (base + Σ Flat) × max(0, 1 + Σ Increased) × Π max(0, 1 + Moreᵢ) / divisor
+divisor = 1 + Σ DivideAdditive. If the result is zero or negative, use 1.
 ```
 
-| Операция | Что указать в Inspector | Результат |
+| Operation | Inspector value | Result |
 | --- | --- | --- |
-| `Flat` | 20 | Прибавить 20 единиц к базе. |
-| `Increased` | 0,30 и −0,10 | Сложить доли и умножить на 1,20. |
-| `More` | 0,50 и −0,20 | Последовательно умножить на 1,50 и 0,80. |
-| `DivideAdditive` | 0,25 и 0,75 | Разделить на 2. Так можно уменьшать время ожидания. |
-| `Override` | 42, слой 5 | Заменить результат формулы на 42. Только для активных эффектов. |
+| `Flat` | 20 | Adds 20 units to the base value. |
+| `Increased` | 0.30 and −0.10 | Sums the fractions and multiplies by 1.20. |
+| `More` | 0.50 and −0.20 | Multiplies by 1.50 and then by 0.80. |
+| `DivideAdditive` | 0.25 and 0.75 | Divides by 2. Use this to shorten a wait time. |
+| `Override` | 42, layer 5 | Replaces the formula result with 42. Available only for active effects. |
 
-При базе 100 получается `(100 + 20) × 1,20 × 1,50 × 0,80 = 172,8`. Подходящий `Override` заменяет и базу, и бонусы. Выигрывает больший `Layer`, затем более позднее применение, затем последний модификатор внутри эффекта. Снятие победителя открывает следующий доступный результат. Списание уже полученного урона учитывается отдельно.
+With a base value of 100, the result is `(100 + 20) × 1.20 × 1.50 × 0.80 = 172.8`. A matching `Override` replaces both the base value and the bonuses. The highest `Layer` wins. Ties go to the most recent application, then to the last modifier within the effect. Removing the winning override reveals the next available result. The system accounts for damage already taken separately.
 
-## Повторное применение
+## Reapplying effects
 
-Контейнер цели группирует эффекты по ссылке на ассет. При `Stack Limit > 0` каждый экземпляр имеет собственный таймер. На пределе новое применение игнорируется. При нуле работает политика повтора.
+The target's container groups effects by asset reference. With `Stack Limit > 0`, each instance has its own timer. The container ignores further applications at the limit. A limit of zero uses the reapplication policy.
 
-- `Ignore` оставляет прежний экземпляр.
-- `Replace` заменяет его новым. При замене временного бонуса к здоровью полученный урон сохраняется.
-- `RefreshDuration` перезапускает таймер с новой длительностью и сохраняет прежние величины.
+- `Ignore` keeps the existing instance.
+- `Replace` replaces it with a new instance. Replacing a temporary health bonus preserves damage already taken.
+- `RefreshDuration` restarts the timer with the new duration and keeps the original magnitudes.
 
-При `Ignore`, `RefreshDuration` и достижении лимита стеков контейнер возвращает идентификатор уже действующего эффекта. Учитывайте это при отмене способности. Снятие по такому идентификатору затронет прежнее усиление.
+With `Ignore`, `RefreshDuration` or a full stack, the container returns the handle of an existing effect. Keep this in mind when canceling an ability. Removing an effect through that handle will remove the earlier buff.
 
-У [ActiveGameplayEffectHandle](../../../Plugins/GameplayAbilitySystem/Runtime/Effects/ActiveGameplayEffectHandle.cs) свойство `IsValid` проверяет только наличие идентификатора. На ASC цели вызывайте `IsEffectActive(handle)` для проверки активности и `RemoveActiveGameplayEffect(handle)` для снятия. `spec.DurationSeconds` хранит исходную длительность. `GetGameplayEffectTimeRemaining(handle)` возвращает оставшиеся секунды, положительную бесконечность для `Infinite` и ноль для неактивного эффекта.
+The `IsValid` property of [ActiveGameplayEffectHandle](../../../Plugins/GameplayAbilitySystem/Runtime/Effects/ActiveGameplayEffectHandle.cs) checks only whether the handle has an ID. On the target ASC, call `IsEffectActive(handle)` to check whether the effect is active and `RemoveActiveGameplayEffect(handle)` to remove it. `spec.DurationSeconds` stores the original duration. `GetGameplayEffectTimeRemaining(handle)` returns the remaining seconds, positive infinity for `Infinite` or zero for an inactive effect.
 
-## Чтение и проверка
+## Reading and checking values
 
-`asc.AttributeSet.TryGetValue(tag, out value, context)` возвращает `false` и ноль для отсутствующего атрибута. `asc.AttributeSet.EvaluateWithBaseValue(tag, 100f, context)` подставляет базу для одного запроса. Сохранённое значение от этого не меняется.
+For a missing attribute, `asc.AttributeSet.TryGetValue(tag, out value, context)` returns `false` and sets the output to zero. `asc.AttributeSet.EvaluateWithBaseValue(tag, 100f, context)` supplies a base value for one query and leaves the stored value unchanged.
 
-## Добавление нового расчёта
+## Adding an execution calculation
 
-В [Scripts/Gameplay/Executions](../../Scripts/Gameplay/Executions/) создайте наследника [GameplayEffectExecutionCalculation](../../../Plugins/GameplayAbilitySystem/Runtime/Effects/GameplayEffectExecutionCalculation.cs) в пространстве имён `Idle.Gameplay.Executions`. Подключите `GameplayAbilitySystem.Effects` и переопределите `protected override void Execute(in GameplayEffectExecution execution)`. Пример реализации — [DamageExecutionCalculation](../../Scripts/Gameplay/Executions/DamageExecutionCalculation.cs).
+In [Scripts/Gameplay/Executions](../../Scripts/Gameplay/Executions/), create a subclass of [GameplayEffectExecutionCalculation](../../../Plugins/GameplayAbilitySystem/Runtime/Effects/GameplayEffectExecutionCalculation.cs) in the `Idle.Gameplay.Executions` namespace. Import `GameplayAbilitySystem.Effects` and implement `protected override void Execute(in GameplayEffectExecution execution)`. See [DamageExecutionCalculation](../../Scripts/Gameplay/Executions/DamageExecutionCalculation.cs) for an example.
 
-- Читайте атрибуты через `execution.Source` и `execution.Target`. Если расчёту нужен источник, проверьте его наличие.
-- Используйте `execution.Context` для проверки условий и `execution.SetByCaller` для параметров применения. Для списания ресурса цели вызовите `execution.Spend(resource, amount)`.
-- Для отдельных компонентов удара `execution.WithSourceTags(tags)` использует переданный буфер тегов без копирования. Изменения буфера сразу видны в контексте. Ограничьте его использование текущим расчётом и храните временные данные в локальных переменных.
+- Read attributes from `execution.Source` and `execution.Target`. If the calculation requires a source, check that one is present.
+- Use `execution.Context` to check conditions and `execution.SetByCaller` to read application parameters. Call `execution.Spend(resource, amount)` to spend a target resource.
+- For individual damage components, `execution.WithSourceTags(tags)` uses the supplied tag buffer without copying it. Changes to the buffer immediately affect the context. Limit its use to the current calculation and keep temporary data in local variables.
 
-Создайте ассет `EC_*` в [Data/Gameplay/Executions](../../Data/Gameplay/Executions/) и добавьте его в `Execution Calculations` мгновенного эффекта. Расчёты выполняются в порядке списка после модификаторов. Они получают наборы атрибутов источника и цели. Вложенные применения на той же цели не поддерживаются.
+Create an `EC_*` asset in [Data/Gameplay/Executions](../../Data/Gameplay/Executions/) and add it to the instant effect's `Execution Calculations` list. Calculations run in list order after modifiers and receive both the source and target attribute sets. The system does not support nested applications on the same target.
 
-Для проверки повторите [удар с несколькими типами урона](Damage.md). При начальном здоровье 500 без бонусов должно остаться 360, а с четырьмя эффектами из примера — 268.
+To verify the calculation, repeat the [hit with multiple damage types](Damage.md). A target starting at 500 HP should have 360 HP left without bonuses and 268 HP left with the four effects from the example.

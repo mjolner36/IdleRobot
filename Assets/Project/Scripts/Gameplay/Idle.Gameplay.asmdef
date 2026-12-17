@@ -2,7 +2,10 @@
     "name": "Idle.Gameplay",
     "rootNamespace": "Idle.Gameplay",
     "references": [
+        "AnimationMontage",
+        "AnimationMontage.GAS",
         "GameplayAbilitySystem",
-        "BandoWare.GameplayTags"
+        "BandoWare.GameplayTags",
+        "Unity.InputSystem"
     ]
 }

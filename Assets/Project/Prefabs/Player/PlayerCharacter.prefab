@@ -206,7 +206,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 34c3a683e7f38764e8b73cfa90c17424, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Idle.Gameplay::Idle.Gameplay.Characters.PlayerCharacter
-  model: {fileID: 3317403882631310916}
+  model: {fileID: 968248385273509051}
   animator: {fileID: 1443513544541835476}
   cameraPivot: {fileID: 9188629327651290227}
 --- !u!1 &7956017576729282812
@@ -303,19 +303,19 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5560973167799533196, guid: 2985817ffb01e98408519a6e389e9552, type: 3}
   m_PrefabInstance: {fileID: 5600235834546106928}
   m_PrefabAsset: {fileID: 0}
---- !u!95 &1443513544541835476 stripped
-Animator:
-  m_CorrespondingSourceObject: {fileID: 6462783363377341156, guid: 2985817ffb01e98408519a6e389e9552, type: 3}
-  m_PrefabInstance: {fileID: 5600235834546106928}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &3317403882631310916 stripped
+--- !u!114 &968248385273509051 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7183735707942591604, guid: 2985817ffb01e98408519a6e389e9552, type: 3}
+  m_CorrespondingSourceObject: {fileID: 4672449528783832715, guid: 2985817ffb01e98408519a6e389e9552, type: 3}
   m_PrefabInstance: {fileID: 5600235834546106928}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 013dc93b235011044914ab5f81450894, type: 3}
+  m_Script: {fileID: 11500000, guid: d557cef523e995a4dbb0f85f36b1bab3, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier: Idle.Gameplay::Idle.Gameplay.Robots.RobotModel
+--- !u!95 &1443513544541835476 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 6462783363377341156, guid: 2985817ffb01e98408519a6e389e9552, type: 3}
+  m_PrefabInstance: {fileID: 5600235834546106928}
+  m_PrefabAsset: {fileID: 0}

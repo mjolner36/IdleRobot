@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: daad2db7a1e45894bbeb59f33aa173a3, type: 3}
+  m_Name: LeftLeg-Sneaker
+  m_EditorClassIdentifier: 
+  slot: 5
+  displayName: Sneaker
+  pieces:
+  - socket: Boot.L
+    layer: 0
+    mesh: {fileID: 4300000, guid: 81b64259d8e1cbf4987caf590511b956, type: 2}
+    material: {fileID: 2100000, guid: 4938d16b65763d643a79f2ac185e20ee, type: 2}
+    localPosition: {x: 0, y: 0, z: 0}
+    localEuler: {x: 0, y: 0, z: 0}
+    localScale: {x: 1, y: 1, z: 1}
+  - socket: Leg.L
+    layer: 0
+    mesh: {fileID: 4300000, guid: 08df6a81268c6b048bd6e44c3d832d93, type: 2}
+    material: {fileID: 2100000, guid: 4938d16b65763d643a79f2ac185e20ee, type: 2}
+    localPosition: {x: 0, y: 0, z: 0}
+    localEuler: {x: 0, y: 0, z: 0}
+    localScale: {x: 1, y: 1, z: 1}
+  - socket: Boot.L
+    layer: 1
+    mesh: {fileID: 4300000, guid: cf7e3f7f06e34f44c8723c4b16bf06ff, type: 2}
+    material: {fileID: 2100000, guid: b947e75d5c9dc5647bac78ceb9ec7eab, type: 2}
+    localPosition: {x: 0, y: 0, z: 0}
+    localEuler: {x: 0, y: 0, z: 0}
+    localScale: {x: 1, y: 1, z: 1}

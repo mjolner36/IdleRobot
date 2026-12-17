@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: daad2db7a1e45894bbeb59f33aa173a3, type: 3}
+  m_Name: RightArm-Claw
+  m_EditorClassIdentifier: 
+  slot: 2
+  displayName: Claw
+  pieces:
+  - socket: JawInner.R
+    layer: 0
+    mesh: {fileID: 4300000, guid: 1b4b7f16596051740908b7faf5dd6ba0, type: 2}
+    material: {fileID: 2100000, guid: 4938d16b65763d643a79f2ac185e20ee, type: 2}
+    localPosition: {x: 0, y: 0, z: 0}
+    localEuler: {x: 0, y: 0, z: 0}
+    localScale: {x: 1, y: 1, z: 1}
+  - socket: JawOuter.R
+    layer: 0
+    mesh: {fileID: 4300000, guid: 3d1656ec84fa43d45b788cf6fdb9ad37, type: 2}
+    material: {fileID: 2100000, guid: 4938d16b65763d643a79f2ac185e20ee, type: 2}
+    localPosition: {x: 0, y: 0, z: 0}
+    localEuler: {x: 0, y: 0, z: 0}
+    localScale: {x: 1, y: 1, z: 1}
+  - socket: Wrist.R
+    layer: 0
+    mesh: {fileID: 4300000, guid: 307b34164bc1f7f4e95a4d631d99663a, type: 2}
+    material: {fileID: 2100000, guid: 4938d16b65763d643a79f2ac185e20ee, type: 2}
+    localPosition: {x: 0, y: 0, z: 0}
+    localEuler: {x: 0, y: 0, z: 0}
+    localScale: {x: 1, y: 1, z: 1}
+  - socket: Elbow.R
+    layer: 0
+    mesh: {fileID: 4300000, guid: 2ba5e5ead5a09884f8baf0969f41a1b1, type: 2}
+    material: {fileID: 2100000, guid: 4938d16b65763d643a79f2ac185e20ee, type: 2}
+    localPosition: {x: 0, y: 0, z: 0}
+    localEuler: {x: 0, y: 0, z: 0}
+    localScale: {x: 1, y: 1, z: 1}
+  - socket: Arm.R
+    layer: 0
+    mesh: {fileID: 4300000, guid: 7368c2540fc6d0442a9e11dc25e84f67, type: 2}
+    material: {fileID: 2100000, guid: 4938d16b65763d643a79f2ac185e20ee, type: 2}
+    localPosition: {x: 0, y: 0, z: 0}
+    localEuler: {x: 0, y: 0, z: 0}
+    localScale: {x: 1, y: 1, z: 1}

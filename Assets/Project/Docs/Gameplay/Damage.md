@@ -1,18 +1,18 @@
-# Расчёт урона
+# Damage calculation
 
-Удар — мгновенный [GameplayEffect](Attributes.md). ASC атакующего применяет его к ASC цели. Плагин передаёт игровые параметры, контекст и наборы атрибутов в [расчёт эффекта](Attributes.md#добавление-нового-расчёта). Правила урона IdleRobots реализованы в [DamageExecutionCalculation.cs](../../Scripts/Gameplay/Executions/DamageExecutionCalculation.cs) в пространстве имён `Idle.Gameplay.Executions`. Ассет [GE_ColdMeleeDamage](../../Data/Gameplay/Effects/GE_ColdMeleeDamage.asset) ссылается на [EC_Damage](../../Data/Gameplay/Executions/EC_Damage.asset).
+A hit is an instant [GameplayEffect](Attributes.md). The attacker's Ability System Component (ASC) applies it to the target's ASC. The plugin passes the gameplay parameters, context and attribute sets to the [execution calculation](Attributes.md#adding-an-execution-calculation). [DamageExecutionCalculation.cs](../../Scripts/Gameplay/Executions/DamageExecutionCalculation.cs) implements the IdleRobots damage rules in the `Idle.Gameplay.Executions` namespace. For the example below, create an instant effect called `GE_ColdMeleeDamage` and set its execution calculation to [EC_Damage](../../Data/Gameplay/Executions/EC_Damage.asset).
 
-## Удар через способность
+## Attacking with an ability
 
-В [примере с GA_ColdStrike](Abilities.md#первый-удар-через-ga_coldstrike) атакующий получает [100 энергии](../../Data/Gameplay/Effects/GE_InitialEnergy.asset) и передаёт 100 единиц холода и 40 огня. Пока идёт подготовка, здоровье и энергия не меняются. При успешном `EndAbility()` удар получает тег `Ability.ColdStrike`, владелец тратит 10 энергии и получает `Cooldown.ColdStrike` на 3 секунды. Отмена до оплаты сохраняет энергию.
+In the [GA_ColdStrike example](Abilities.md#first-attack-with-ga_coldstrike), the attacker starts with 100 energy from `GE_InitialEnergy` and supplies 100 cold damage and 40 fire damage. Health and energy stay unchanged during the windup. When `EndAbility()` succeeds, the hit gains the `Ability.ColdStrike` tag and the attacker spends 10 energy and gains `Cooldown.ColdStrike` for 3 seconds. Canceling before payment preserves the attacker's energy.
 
-Передавайте положительные значения по тегам `DamageType.*`. Успешный запуск с пустым словарём может потратить энергию и запустить перезарядку при нулевом уроне.
+Pass positive amounts under `DamageType.*` tags. An activation with an empty dictionary can succeed, consume energy and start the cooldown while dealing zero damage.
 
-## Прямое применение эффекта
+## Applying the effect directly
 
-Прямое применение обходит проверки способности, оплату и перезарядку. Передайте `Ability.ColdStrike` через `dynamicAssetTags`, чтобы сработали те же условные бонусы. Выберите один способ нанесения удара. Вызов обоих нанесёт урон дважды.
+Applying the effect directly bypasses ability checks, cost and cooldown. Pass `Ability.ColdStrike` in `dynamicAssetTags` to trigger the same conditional bonuses. Choose one way to deliver the hit. Calling both deals damage twice.
 
-Получите ASC атакующего и цели через `GetAbilitySystemComponent()`. Передайте их в метод вместе со ссылкой на `GE_ColdMeleeDamage` из Inspector. Заранее задайте цели [начальное здоровье](Attributes.md#начальное-здоровье). Расчёт `EC_Damage` читает из `SetByCaller` суммы по тегам `DamageType.*`. Ключ `Attribute.Damage` здесь не задаёт базу удара.
+Call `GetAbilitySystemComponent()` on the attacker and the target. Pass both components to the method below along with a reference to `GE_ColdMeleeDamage` assigned in the Inspector. Set the target's [initial health](Attributes.md#initial-health) first. `EC_Damage` reads the amounts from `SetByCaller` using `DamageType.*` tags. It ignores `Attribute.Damage` as a key for base damage.
 
 ```csharp
 using System.Collections.Generic;
@@ -37,63 +37,63 @@ public static class HitExample
 }
 ```
 
-При 500 здоровья без бонусов, защиты и щита останется **360**. Если начальное здоровье не задано, расчёт завершится исключением. Изменения этого мгновенного эффекта не сохранятся.
+With 500 initial HP and no bonuses, defenses or shield, the target has **360** HP left. If the target has no initial health, the calculation throws an exception and discards all changes from this instant effect.
 
-## Порядок расчёта
+## Calculation order
 
-1. **Состав удара.** Учитываются только положительные значения конечных тегов из [DamageTypes.json](../../../../ProjectSettings/GameplayTags/DamageTypes.json). Родительский тег `DamageType.Elemental` годится для условия. Сумму урона передавайте по дочернему тегу, например `DamageType.Elemental.Fire`. Без положительных компонентов урон равен нулю.
-2. **Контекст.** Сохраняются общие теги источника, атаки, способности и теги цели. Для каждого компонента расчёт подставляет только его тип. Если передан один огонь, тег холода в шаблоне эффекта не даст огню холодный бонус.
-3. **Атака.** Для каждого компонента базой служит его сумма. Модификаторы `Attribute.Damage` применяются по [формуле атрибутов](Attributes.md#формула-и-приоритет). Общий `Flat +20` добавляет 20 к каждому присутствующему типу. Для прибавки только к холоду задайте обязательный тег источника `DamageType.Elemental.Cold`.
-4. **Защита.** После модификаторов применяются коэффициент атаки, сопротивление и снижение урона цели. Оба защитных показателя вычисляются в контексте компонента.
-5. **Критический удар.** Сумма компонентов получает одну проверку шанса с учётом всех реально переданных положительных типов. Критический множитель применяется ко всей сумме.
-6. **Ресурсы.** Сначала расходуется `Attribute.Shield`, оставшийся урон вычитается из `Attribute.CurrentLife`. Щит и здоровье читаются без условий конкретной атаки. Для защиты от отдельного типа используйте требования на сопротивлении.
+1. **Damage components.** Only positive amounts keyed by leaf tags in [DamageTypes.json](../../../../ProjectSettings/GameplayTags/DamageTypes.json) count. Use a parent tag such as `DamageType.Elemental` for a condition. Pass the amount under a child tag such as `DamageType.Elemental.Fire`. Without positive components, the hit deals zero damage.
+2. **Context.** The calculation keeps the shared source, attack and ability tags along with the target tags. For each component, it includes only that component's damage type. If the hit contains only fire damage, a cold tag on the effect template cannot grant a cold bonus to the fire damage.
+3. **Attack.** Each component uses its own amount as the base value. The [attribute formula](Attributes.md#formula-and-precedence) applies `Attribute.Damage` modifiers. An unconditional `Flat +20` adds 20 to each damage type present. To increase cold damage alone, require the source tag `DamageType.Elemental.Cold`.
+4. **Defense.** After applying modifiers, the calculation applies the attack coefficient and the target's resistance and damage reduction. It evaluates both defensive attributes in the context of the current component.
+5. **Critical hit.** A single critical chance roll covers the sum of all components. It accounts for every damage type with a positive amount in the hit. The critical multiplier applies to the entire sum.
+6. **Resources.** The target spends `Attribute.Shield` first and loses the remaining damage from `Attribute.CurrentLife`. The calculation reads shield and health without attack-specific conditions. To protect against a specific type of damage, set tag requirements on resistance.
 
 ```text
-компонент = max(0, урон атакующего) × коэффициент × (1 − сопротивление / 100) × (1 − снижение / 100)
-удар = сумма компонентов × (при крите 1 + бонус крита / 100, иначе 1)
+component = max(0, attacker damage) × coefficient × (1 − resistance / 100) × (1 − reduction / 100)
+hit = sum of components × (1 + critical bonus / 100 on a critical hit, otherwise 1)
 ```
 
-| Параметр | Единицы и границы |
+| Parameter | Units and limits |
 | --- | --- |
-| `Data.DamageCoefficient` | Множитель в словаре удара. По умолчанию 1. При нуле и ниже удар не наносит урон. |
-| `Attribute.DamageResistance`, `Attribute.DamageReduction` | Проценты от 0 до 100. При 25 и 20 проходит 60% урона. |
-| `Attribute.CriticalChance` | Проценты от 0 до 100. При 100 крит гарантирован. |
-| `Attribute.CriticalDamage` | Дополнительные проценты. 100 удваивает урон. Отрицательный бонус считается нулевым. |
-| `Increased`, `More` | Доли. Для прибавки 20% укажите 0,2. |
+| `Data.DamageCoefficient` | Multiplier in the hit dictionary. Defaults to 1. A value of zero or less prevents all damage. |
+| `Attribute.DamageResistance`, `Attribute.DamageReduction` | Percentages from 0 to 100. Values of 25 and 20 let 60% of the damage through. |
+| `Attribute.CriticalChance` | Percentage from 0 to 100. A value of 100 guarantees a critical hit. |
+| `Attribute.CriticalDamage` | Extra damage as a percentage. A value of 100 doubles the damage. Negative bonuses count as zero. |
+| `Increased`, `More` | Fractions. Enter 0.2 for a 20% bonus. |
 
-## Пример с четырьмя эффектами из проекта
+## Example with four effects
 
-Примените к атакующему по одному экземпляру каждого из четырёх усилений в таблице через `attacker.ApplyGameplayEffectToSelf(effect)`. Выполните один удар по цели с 500 здоровья без щита, защиты и других модификаторов.
+Call `attacker.ApplyGameplayEffectToSelf(effect)` once for each of the four buffs in the table. Deliver one hit to a target with 500 HP and no shield, defenses or other modifiers.
 
-| Эффект | Холод | Огонь |
+| Effect | Cold | Fire |
 | --- | ---: | ---: |
-| [GE_ColdDamageIncreased15](../../Data/Gameplay/Effects/GE_ColdDamageIncreased15.asset) | +15% | 0% |
-| [GE_ElementalDamageIncreased10](../../Data/Gameplay/Effects/GE_ElementalDamageIncreased10.asset) | +10% | +10% |
-| [GE_MeleeDamageIncreased20](../../Data/Gameplay/Effects/GE_MeleeDamageIncreased20.asset) | +20% | +20% |
-| [GE_ColdStrikeDamageIncreased25](../../Data/Gameplay/Effects/GE_ColdStrikeDamageIncreased25.asset) | +25% | +25% |
-| Всего `Increased` | +70% | +55% |
+| `GE_ColdDamageIncreased15` | +15% | 0% |
+| `GE_ElementalDamageIncreased10` | +10% | +10% |
+| `GE_MeleeDamageIncreased20` | +20% | +20% |
+| `GE_ColdStrikeDamageIncreased25` | +25% | +25% |
+| Total `Increased` | +70% | +55% |
 
-Удар наносит `100 × 1,70 + 40 × 1,55 = 232`. Остаётся **268** здоровья. Бонус `ColdStrike` проверяет тег способности, поэтому усиливает оба компонента.
+The hit deals `100 × 1.70 + 40 × 1.55 = 232` damage, leaving **268** HP. The `ColdStrike` bonus checks the ability tag, so it boosts both components.
 
-## Проверка результата
+## Checking the result
 
-Каждую проверку начинайте с новой цели с 500 HP. Удар во всех строках один и тот же, без крита и защиты.
+Start each check with a fresh target at 500 HP. Use the same hit in every row, with no critical hits or defenses.
 
-| Осталось HP | Что произошло |
+| HP left | What happened |
 | ---: | --- |
-| 500 | Удар отменён или ещё не завершён. Если запуск завершился, проверьте положительные суммы по конечным тегам урона и коэффициент. |
-| 360 | Без бонусов прошли все 140 единиц урона. |
-| 303 | При четырёх усилениях пропущен тег `Ability.ColdStrike`. Сработали три бонуса. Урон равен `100 × 1,45 + 40 × 1,30 = 197`. |
-| 268 | Применились все четыре усиления, включая бонус способности. |
+| 500 | The attacker canceled the hit or has yet to finish it. If the activation finished, check the coefficient and verify that the leaf damage tags have positive amounts. |
+| 360 | All 140 points of damage went through without bonuses. |
+| 303 | All four buffs were active, but the hit lacked the `Ability.ColdStrike` tag. Three bonuses applied, dealing `100 × 1.45 + 40 × 1.30 = 197` damage. |
+| 268 | All four buffs applied, including the ability bonus. |
 
-## Дополнительные множители и сопротивление
+## Additional multipliers and resistance
 
-К четырём эффектам добавьте общие 5% `Increased` и 25% `More`. Отдельно добавьте 20% `More` только для холода. Задайте цели 50% сопротивления огню. Холод наносит `100 × 1,75 × 1,25 × 1,20 = 262,5`, огонь — `40 × 1,60 × 1,25 × 0,50 = 40`. Из 500 остаётся **197,5** здоровья.
+Keep the four effects and add 5% `Increased` and 25% `More` to all damage types. Add another 20% `More` to cold damage alone. Give the target 50% fire resistance. Cold deals `100 × 1.75 × 1.25 × 1.20 = 262.5` damage and fire deals `40 × 1.60 × 1.25 × 0.50 = 40`. The target has **197.5** of its original 500 HP left.
 
-## Пример со щитом и критом
+## Example with a shield and a critical hit
 
-Для другого удара возьмём базу 100, `Flat +20`, коэффициент 1,5, сопротивление 25%, снижение 20% и гарантированный крит с бонусом 100%. Получится `120 × 1,5 × 0,75 × 0,8 × 2 = 216`. Щит поглотит 50, здоровье уменьшится с 500 до **334**.
+For a separate hit, use 100 base damage, `Flat +20`, a coefficient of 1.5, 25% resistance, 20% damage reduction and a guaranteed critical hit with a 100% bonus. The hit deals `120 × 1.5 × 0.75 × 0.8 × 2 = 216` damage. The shield absorbs 50 and health drops from 500 to **334**.
 
-Списание происходит после модификаторов ресурса. Урон в 10 единиц снимает 10 даже при бонусе к здоровью. При окончании временного бонуса лишний расход отбрасывается. Тег `Attribute.MaximumLife` зарегистрирован, автоматической привязки текущего здоровья к нему пока нет.
+Resource spending takes effect after resource modifiers. A hit for 10 damage still removes 10 HP when a health bonus is active. When a temporary bonus expires, the system discards any spending beyond the remaining resource value. The project registers the `Attribute.MaximumLife` tag but does not yet tie current health to it automatically.
 
-Для воспроизводимой проверки задайте шанс крита 0 для обычного удара или 100 для критического.
+For repeatable checks, set critical chance to 0 for a regular hit or 100 for a critical hit.

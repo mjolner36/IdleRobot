@@ -1,20 +1,32 @@
-# Способности IdleRobots
+# IdleRobots abilities
 
-[AbilitySystemComponent](../../../Plugins/GameplayAbilitySystem/Runtime/Abilities/AbilitySystemComponent.cs) (ASC) выдаёт способности и управляет их запуском. Встроенная [GameplayEffectAbility](../../../Plugins/GameplayAbilitySystem/Runtime/Abilities/GameplayEffectAbility.cs) применяет один [GameplayEffect](Attributes.md) к владельцу или цели. Логика работает локально.
+The [AbilitySystemComponent](../../../Plugins/GameplayAbilitySystem/Runtime/Abilities/AbilitySystemComponent.cs) (ASC) grants abilities and manages their activation. The built-in [GameplayEffectAbility](../../../Plugins/GameplayAbilitySystem/Runtime/Abilities/GameplayEffectAbility.cs) applies one [GameplayEffect](Attributes.md) to the owner or target. All ability logic runs locally.
 
-## Первый удар через GA_ColdStrike
+## Basic attack
 
-[GA_ColdStrike](../../Data/Gameplay/Abilities/GA_ColdStrike.asset) тратит **10 энергии** и запускает **3 секунды перезарядки** при завершении удара. Включён **Wait For End**. Во время подготовки владелец получает `State.Casting`.
+The [player state prefab](../../Prefabs/Core/PlayerState.prefab) grants [GA_BasicAttack](../../Data/Gameplay/Abilities/GA_BasicAttack.asset) once through **Asc → Starting Abilities**. Call `player.TryBasicAttack()` on the active [PlayerCharacter](../../Scripts/Gameplay/Characters/PlayerCharacter.cs) to activate `Ability.BasicAttack` without a target.
 
-Для автоматической выдачи добавьте `GE_InitialEnergy` в **Asc → Starting Effects** и `GA_ColdStrike` в **Asc → Starting Abilities** на [префабе игрока](../../Prefabs/Player/PlayerState.prefab). У NPC те же поля доступны в `NPCCharacter`. Пример ниже показывает ручную выдачу и предполагает, что стартовые списки пусты.
+In **GameplayScene**, focus the Game view and press **Space** to test the attack. Each press requests one activation. Holding the key does not repeat the attack.
 
-### 1. Подготовьте участников
+The [ability](../../Scripts/Gameplay/Abilities/BasicAttackAbility.cs) uses [MontageAbility](../../../Plugins/AnimationMontageGAS/Runtime/MontageAbility.cs). Its **Montage** is [AM_BasicAttack](../../Animations/Klepa/AM_BasicAttack.asset). Double-click the montage or click **Open Montage Editor** on the ability. Leave **Start Section** on **Beginning** to play both strikes.
 
-- При создании [PlayerCharacter](../../Scripts/Gameplay/Characters/PlayerCharacter.cs) игровой [GameMode](../../Scripts/Gameplay/GameMode.cs) передаёт ему [PlayerState](../../Scripts/Gameplay/Characters/PlayerState.cs). Персонаж возвращает ASC этого состояния. [NPCCharacter](../../Scripts/Gameplay/Characters/NPCCharacter.cs) создаёт собственный ASC.
-- Назначьте [GE_InitialEnergy](../../Data/Gameplay/Effects/GE_InitialEnergy.asset) как `initialEnergy`, а `GA_ColdStrike` как `coldStrike`. Для цели создайте [эффект начального здоровья](Attributes.md#начальное-здоровье) на 500 HP и передайте его как `initialLife`.
-- В примерах ниже `player` и `npc` — компоненты персонажей из `Idle.Gameplay.Characters`. Подключите `System.Collections.Generic` и `BandoWare.GameplayTags`. Типы способностей и ASC находятся в `GameplayAbilitySystem.Abilities`, эффекты — в `GameplayAbilitySystem.Effects`.
+The `FullBody` slot plays [Attack_Basic](../../Animations/Klepa/Attack_Basic.anim) for 0.8 seconds with any arm combination. The `Left`, `Right` and `Recovery` sections start at frames 0, 17 and 30 at 60 fps. The track has no mask so the weight shift and footwork remain visible. [Klepa_Arms](../../Animations/Klepa/Klepa_Arms.mask) is an optional mask for both arm branches. See the [montage editor guide](../../../Plugins/AnimationMontage/README.md).
 
-### 2. Выдайте способность один раз
+The activation ends when playback finishes. Another basic attack cannot start while it is playing. Cancelling the ability, taking over the slot, disabling the character or replacing it stops playback. The replacement character uses the same grant. The existing Animator controller continues underneath. This ability has no hit event, damage effect, cost or cooldown.
+
+## Example with GA_ColdStrike
+
+This example uses an ability called `GA_ColdStrike`. Create it and its effects using the [configuration below](#configuring-an-ability). The ability spends **10 energy** and starts a **3-second cooldown** when the attack completes. **Wait For End** is enabled. The owner gains `State.Casting` during the windup.
+
+To grant the ability automatically, add `GE_InitialEnergy` to **Asc → Starting Effects** and `GA_ColdStrike` to **Asc → Starting Abilities** on the [player state prefab](../../Prefabs/Core/PlayerState.prefab). For NPCs, use the same fields on `NPCCharacter`. The example below grants the ability manually and assumes both lists are empty.
+
+### 1. Set up the characters
+
+- When [GameMode](../../Scripts/Gameplay/Core/GameMode.cs) spawns a [PlayerCharacter](../../Scripts/Gameplay/Characters/PlayerCharacter.cs), it passes in a [PlayerState](../../Scripts/Gameplay/Core/PlayerState.cs). The character returns that state's ASC. [NPCCharacter](../../Scripts/Gameplay/Characters/NPCCharacter.cs) creates its own ASC.
+- Assign `GE_InitialEnergy` to `initialEnergy` and `GA_ColdStrike` to `coldStrike`. For the target, create an [initial health effect](Attributes.md#initial-health) that grants 500 HP and pass it in as `initialLife`.
+- In these examples, `player` and `npc` are character components from `Idle.Gameplay.Characters`. Import `System.Collections.Generic` and `BandoWare.GameplayTags`. The ASC and ability types are in `GameplayAbilitySystem.Abilities`. Effect types are in `GameplayAbilitySystem.Effects`.
+
+### 2. Grant the ability once
 
 ```csharp
 var owner = player.GetAbilitySystemComponent();
@@ -24,9 +36,9 @@ target.ApplyGameplayEffectToSelf(initialLife);
 var handle = owner.GiveAbility(coldStrike);
 ```
 
-Сохраните `handle` у владельца. Каждый вызов `GiveAbility` создаёт отдельную выдачу даже для того же ассета. Применяйте начальные эффекты один раз. Повторное применение добавит ещё 100 энергии или 500 HP.
+Store `handle` on the owner. Each call to `GiveAbility` creates a separate grant, even for the same asset. Apply each initial effect only once. Applying it again adds another 100 energy or 500 HP.
 
-### 3. Запустите атаку
+### 3. Start the attack
 
 ```csharp
 var amounts = new Dictionary<GameplayTag, float>
@@ -40,97 +52,97 @@ var attack = owner.TryActivateAbility(handle, target, amounts)
     : null;
 ```
 
-Для этой способности `attack` содержит текущий запуск, если он начался. Передайте его обработчику удара. Не заменяйте ссылку на ещё активную атаку результатом неудачной повторной попытки.
+For this ability, `attack` holds the current activation if the attack started. Pass it to the hit handler. If a second attempt fails, keep the reference to the attack that's still in progress.
 
-### 4. Завершите или прервите удар
+### 4. Complete or interrupt the attack
 
-| Событие | Вызов | Результат при 100 энергии и 500 HP |
+| Event | Call | Result with 100 energy and 500 HP at the start |
 | --- | --- | --- |
-| Подготовку прервали | `attack?.CancelAbility()` | 100 энергии, 500 HP, перезарядки нет. |
-| Анимация дошла до удара | `attack?.EndAbility()` | 90 энергии и 3 секунды перезарядки. У цели 360 HP без усилений, 268 HP с [четырьмя усилениями](Damage.md#пример-с-четырьмя-эффектами-из-проекта). |
-| Персонаж потерял способность | `owner.ClearAbility(handle)` | Отменяет подготовку и удаляет выдачу. Уже запущенная перезарядка сохраняется. |
+| The windup is interrupted | `attack?.CancelAbility()` | 100 energy, 500 HP, no cooldown. |
+| The animation reaches the hit frame | `attack?.EndAbility()` | 90 energy and a 3-second cooldown. The target has 360 HP without buffs or 268 HP with [all four buffs](Damage.md#example-with-four-effects). |
+| The character loses the ability | `owner.ClearAbility(handle)` | Cancels the windup and removes the grant. Any cooldown already in progress continues. |
 
-В отложенном обработчике вызывайте метод на сохранённом `attack`. После отмены или завершения он вернёт `false`, даже если уже началась следующая атака. Вызов `owner.EndAbility(handle)` действует на **текущий** запуск этой выдачи.
+In a delayed callback, call the method on the saved `attack`. Once that activation ends or is cancelled, the method returns `false` even if a new attack has started. Calling `owner.EndAbility(handle)` ends the **current** activation of that grant.
 
-При старте сохраняется копия `SetByCaller`. Изменения исходного словаря не повлияют на удар. В момент завершения [GE_ColdMeleeDamage](../../Data/Gameplay/Effects/GE_ColdMeleeDamage.asset) получает тег `Ability.ColdStrike`, и расчёт использует действующие в этот момент усиления и защиту. Если цель уничтожена, запуск завершится без удара.
+The ASC copies `SetByCaller` at activation time. Changes to the original dictionary have no effect on the hit. When the attack completes, `GE_ColdMeleeDamage` receives the `Ability.ColdStrike` tag. The damage calculation uses the buffs and defenses in effect at that moment. If the target has been destroyed, the attack ends without a hit.
 
-## Настройка своей способности
+## Configuring an ability
 
-В [Data/Gameplay/Abilities](../../Data/Gameplay/Abilities/) выберите **Create → Gameplay → Gameplay Ability**. Используйте префикс `GA_`.
+In [Data/Gameplay/Abilities](../../Data/Gameplay/Abilities/), choose **Create → Gameplay → Gameplay Ability**. Use the `GA_` prefix.
 
-| Поле Inspector | Назначение |
+| Inspector field | Purpose |
 | --- | --- |
-| **Ability Tag** | Тег из ветки `Ability` для поиска и условий эффекта. Без тега остаётся доступен запуск по идентификатору. |
-| **Effect** | Обязательная ссылка на [эффект](Attributes.md#создание-эффекта). |
-| **Target Self** | Если включено, эффект получает владелец. Иначе при запуске нужен ASC цели. |
-| **Wait For End** | Если включено, игровой код должен завершить или отменить запуск. Если выключено, эффект применяется сразу. |
+| **Ability Tag** | A tag under `Ability` for lookups and effect conditions. You can still activate an untagged ability by handle. |
+| **Effect** | A required reference to an [effect](Attributes.md#creating-an-effect). |
+| **Target Self** | When enabled, the owner receives the effect. Otherwise, activation requires the target's ASC. |
+| **Wait For End** | When enabled, game code must complete or cancel the activation. When disabled, the effect applies immediately. |
 
-**Wait For End** управляет моментом применения. [Время действия эффекта](Attributes.md#время-действия) определяет, сколько он продержится после применения. Отмена следующего запуска не снимет уже действующий бонус.
+**Wait For End** controls when the effect applies. The [effect lifetime](Attributes.md#effect-lifetime) determines how long it lasts after application. Cancelling a later activation leaves an existing bonus in place.
 
-## Стоимость и перезарядка
+## Costs and cooldowns
 
-Оба поля находятся в разделе **Commit** у способности. Оставьте соответствующее поле пустым для бесплатной способности или запуска без перезарядки.
+Both fields are in the ability's **Commit** section. Leave the corresponding field empty to waive the cost or skip the cooldown.
 
-| Поле | Настройка Gameplay Effect |
+| Field | Gameplay Effect configuration |
 | --- | --- |
-| **Cost Effect** | [GE_Cost_ColdStrike](../../Data/Gameplay/Effects/GE_Cost_ColdStrike.asset) — `Instant`, модификатор `Attribute.Energy`, `Flat`, `−10`. Используйте отрицательные `Flat` без `Execution Calculations`. |
-| **Cooldown Effect** | [GE_Cooldown_ColdStrike](../../Data/Gameplay/Effects/GE_Cooldown_ColdStrike.asset) — `Duration`, 3 секунды, **Granted Tags** содержит `Cooldown.ColdStrike`. Модификаторы не требуются. |
+| **Cost Effect** | Set `GE_Cost_ColdStrike` to `Instant` and add a `Flat` modifier of `−10` to `Attribute.Energy`. Use negative `Flat` modifiers without `Execution Calculations`. |
+| **Cooldown Effect** | Set `GE_Cooldown_ColdStrike` to `Duration` for 3 seconds. Add `Cooldown.ColdStrike` to **Granted Tags**. No modifiers are required. |
 
-ASC проверяет цену перед запуском и повторно перед оплатой. Ресурс расходуется из итогового запаса. При 100 энергии и бонусе +50% после оплаты 10 останется 140. Для нескольких ресурсов добавьте модификатор на каждый. Если хотя бы одного ресурса не хватает, списания не будет. Для цены **Set By Caller** передайте отрицательную величину по тегу ресурса и в проверку, и в запуск.
+The ASC checks the cost before activation and again before spending resources. It deducts the cost from the total after bonuses. With 100 energy and a +50% bonus, spending 10 leaves 140. For a cost that uses multiple resources, add one modifier per resource. If any resource is insufficient, the ASC spends nothing. For a **Set By Caller** cost, pass a negative amount under the resource tag to both the availability check and the activation call.
 
-Обычный `EndAbility()` автоматически выполняет оплату. Если за время подготовки ресурс потратили, появилась блокировка владельца или цели либо началась общая перезарядка, он вернёт `false` и прервёт удар. Для ранней оплаты вызовите `activation.CommitAbility()` и проверьте результат. Повторная оплата исключена. После успешного раннего вызова отмена сохраняет расход и перезарядку.
+By default, `EndAbility()` commits the cost automatically. It returns `false` and interrupts the attack if the owner runs short of resources, the owner or target becomes blocked, or a shared cooldown starts during the windup. To commit early, call `activation.CommitAbility()` and check the result. The ASC charges the cost only once. After a successful early commit, cancelling the attack leaves the cost and cooldown in effect.
 
-Чтобы разделить одну перезарядку между несколькими способностями, укажите одинаковый тег в **Granted Tags** их эффектов. Пока владелец имеет любой из этих тегов, запуск закрыт. `owner.IsAbilityOnCooldown(handle)` проверяет наличие тега. `owner.GetCooldownTimeRemaining(handle)` возвращает максимальное оставшееся время подходящих эффектов. У тега, добавленного вручную, таймера нет.
+To share a cooldown across abilities, add the same tag to **Granted Tags** on their cooldown effects. As long as the owner has any of the ability's cooldown tags, the ability is unavailable. `owner.IsAbilityOnCooldown(handle)` checks for those tags. `owner.GetCooldownTimeRemaining(handle)` returns the longest remaining duration among matching effects. A tag added manually has no timer.
 
-## Теги и блокировка
+## Tags and blocking
 
-Настройки **Activation** используют [теги ASC](Attributes.md#теги-владельца). Родительский тег учитывает дочерние. Например, условие `State` выполняется при наличии `State.Stunned`.
+The **Activation** settings use [tags owned by the ASC](Attributes.md#owned-tags). A parent tag matches its descendants. For example, `State.Stunned` satisfies a requirement for `State`.
 
-| Поле | Когда срабатывает |
+| Field | Behavior |
 | --- | --- |
-| **Activation Required Tags / Blocked Tags** | У владельца есть все обязательные теги и нет ни одного запрещённого. У Cold Strike запрещён `State.Stunned`. |
-| **Target Required Tags / Blocked Tags** | Те же условия для цели. При **Target Self** проверяется сам владелец. |
-| **Activation Owned Tags** | Выдаются на время запуска. При завершении, отмене или отзыве ASC снимает вклад конкретного запуска. |
-| **Block Abilities With Tag** | Запрещает новые запуски других выдач с подходящим **Ability Tag** на том же ASC. Cold Strike блокирует вторую выдачу `Ability.ColdStrike` на время подготовки. |
-| **Cancel Abilities With Tag** | При старте прерывает уже идущие совпадающие способности на том же ASC. |
+| **Activation Required Tags / Blocked Tags** | The owner must have every required tag and no blocked tags. Cold Strike blocks activation if the owner has `State.Stunned`. |
+| **Target Required Tags / Blocked Tags** | The same conditions apply to the target. With **Target Self** enabled, the ASC checks the owner. |
+| **Activation Owned Tags** | The ASC grants these tags for the duration of the activation. When the activation ends, is cancelled, or loses its grant, the ASC removes only that activation's contribution. |
+| **Block Abilities With Tag** | Prevents other grants on the same ASC from activating if their **Ability Tag** matches. During the windup, Cold Strike blocks a second grant of `Ability.ColdStrike`. |
+| **Cancel Abilities With Tag** | When the ability starts, it cancels matching abilities already active on the same ASC. |
 
-Оглушение во время подготовки проверяется повторно при оплате. Для немедленного прерывания вызовите `CancelAbility(handle)` или настройте **Cancel Abilities With Tag** у прерывающей способности.
+The ASC checks for a stun again at commit time. To interrupt the windup immediately, call `CancelAbility(handle)` or set **Cancel Abilities With Tag** on the interrupting ability.
 
-## Что хранится на ASC
+## What the ASC stores
 
-| Объект | Что он хранит |
+| Object | Contents |
 | --- | --- |
-| [GameplayAbility](../../../Plugins/GameplayAbilitySystem/Runtime/Abilities/GameplayAbility.cs) | Общие настройки и логику для всех владельцев ассета. |
-| [GameplayAbilitySpec](../../../Plugins/GameplayAbilitySystem/Runtime/Abilities/GameplayAbilitySpec.cs) | Одну выдачу, её владельца, уровень, идентификатор и текущий запуск. |
-| [GameplayAbilitySpecHandle](../../../Plugins/GameplayAbilitySystem/Runtime/Abilities/GameplayAbilitySpecHandle.cs) | Идентификатор выдачи. Используйте его на том ASC, который выдал способность. |
-| [GameplayAbilityActivation](../../../Plugins/GameplayAbilitySystem/Runtime/Abilities/GameplayAbilityActivation.cs) | Один запуск с целью и параметрами. У одной выдачи одновременно может быть один активный запуск. |
+| [GameplayAbility](../../../Plugins/GameplayAbilitySystem/Runtime/Abilities/GameplayAbility.cs) | Settings and logic shared by all owners of the asset. |
+| [GameplayAbilitySpec](../../../Plugins/GameplayAbilitySystem/Runtime/Abilities/GameplayAbilitySpec.cs) | One grant, its owner, level, handle, and current activation. |
+| [GameplayAbilitySpecHandle](../../../Plugins/GameplayAbilitySystem/Runtime/Abilities/GameplayAbilitySpecHandle.cs) | The grant's identifier. Use it on the ASC that granted the ability. |
+| [GameplayAbilityActivation](../../../Plugins/GameplayAbilitySystem/Runtime/Abilities/GameplayAbilityActivation.cs) | A single activation with its target and parameters. Each grant allows only one activation at a time. |
 
-`GiveAbility(ability, level)` принимает уровень от 1, по умолчанию 1. Он доступен через `spec.Level`. Автоматического множителя урона нет. Список выдач доступен через `owner.ActivatableAbilities`.
+`GiveAbility(ability, level)` accepts a level of 1 or higher and defaults to 1. Read it through `spec.Level`. The level does not automatically scale damage. Access the list of grants through `owner.ActivatableAbilities`.
 
-После отзыва `handle.IsValid` останется истинным. Проверяйте наличие выдачи через `owner.FindAbilitySpecFromHandle(handle) != null`, а активность — через `owner.IsAbilityActive(handle)`. У [активного эффекта](Attributes.md#повторное-применение) отдельный идентификатор на ASC цели.
+After the ASC revokes a grant, `handle.IsValid` remains true. Check whether the grant still exists with `owner.FindAbilitySpecFromHandle(handle) != null` and whether it is active with `owner.IsAbilityActive(handle)`. An [active effect](Attributes.md#reapplying-effects) has its own handle on the target's ASC.
 
-## Управление запуском
+## Managing activations
 
-| Метод ASC | Поведение |
+| ASC method | Behavior |
 | --- | --- |
-| `CanActivateAbility(handle, target, amounts)` | Проверяет доступность без запуска и списания. Убедитесь, что ASC включён, выдача свободна и выполнены требования к тегам, ресурсам и цели. |
-| `TryActivateAbility(handle, target, amounts)` | Сам проверяет доступность. Для мгновенной способности может вернуть `true`, когда `spec.Activation` уже равен `null`. |
-| `TryActivateAbilitiesByTag(tag, target, amounts)` | Пробует **все** совпадения, включая повторные выдачи и дочерние теги. Возвращает `true`, если запустилась хотя бы одна способность. |
-| `EndAbility(handle)` / `CancelAbility(handle)` | Завершает или отменяет текущий запуск. Выдача сохраняется. |
-| `CancelAllAbilities()` | Прерывает все активные запуски. ASC также вызывает этот метод при отключении. |
-| `ClearAbility(handle)` | Отзывает выдачу. Повторный вызов возвращает `false`. |
+| `CanActivateAbility(handle, target, amounts)` | Checks availability without starting the ability or spending resources. The ASC must be active, the grant must be idle, and all tag, resource, and target requirements must be met. |
+| `TryActivateAbility(handle, target, amounts)` | Checks availability before attempting activation. For an instant ability, it can return `true` even when `spec.Activation` is already `null`. |
+| `TryActivateAbilitiesByTag(tag, target, amounts)` | Tries **all** matches, including repeated grants and child tags. Returns `true` if at least one ability starts. |
+| `EndAbility(handle)` / `CancelAbility(handle)` | Completes or cancels the current activation and keeps the grant. |
+| `CancelAllAbilities()` | Interrupts all active abilities. The ASC also calls this method when deactivated. |
+| `ClearAbility(handle)` | Revokes the grant. Calling it again returns `false`. |
 
-Например, `owner.TryActivateAbilitiesByTag(GameplayTagManager.RequestTag("Ability"), target, amounts)` затронет все доступные способности этой ветки. Для одной конкретной атаки используйте её `handle`.
+For example, `owner.TryActivateAbilitiesByTag(GameplayTagManager.RequestTag("Ability"), target, amounts)` tries all available abilities under that tag. Use the attack's `handle` to start one specific attack.
 
-## Собственная логика
+## Custom ability logic
 
-Создайте наследника `GameplayAbility` в [игровой сборке](../../Scripts/Gameplay/) `Idle.Gameplay`. Пример встроенной способности — [GameplayEffectAbility](../../../Plugins/GameplayAbilitySystem/Runtime/Abilities/GameplayEffectAbility.cs). При переопределении методов плагина в сборке игры используйте `protected override`. Если цель выбирается по особому правилу, переопределите `ResolveTarget(owner, target)`. Этот метод вызывается при проверке и запуске, поэтому выбор цели должен быть без побочных эффектов.
+Derive from `GameplayAbility` in the `Idle.Gameplay` [game assembly](../../Scripts/Gameplay/). See the built-in [GameplayEffectAbility](../../../Plugins/GameplayAbilitySystem/Runtime/Abilities/GameplayEffectAbility.cs) for an example. Use `protected override` when overriding plugin methods in the game assembly. For custom targeting, override `ResolveTarget(owner, target)`. Both the availability check and activation call this method, so keep target selection free of side effects.
 
-1. В `CanActivateAbility` проверьте условия без изменения состояния.
-2. В `ActivateAbility` выполните действие или передайте `activation` обработчику события. Вызовите `activation.EndAbility()` при успехе или `activation.CancelAbility()` при прерывании.
-3. Для эффекта в момент завершения переопределите `CreateCompletionEffect(activation)`. Верните `CreateTaggedSpec(effect, activation.SetByCaller)`. ASC сам применит его к цели вместе с оплатой.
-4. В `EndAbility(activation, wasCancelled)` освободите ресурсы в обоих случаях. К этому моменту ASC уже очистил `spec.Activation`, поэтому используйте аргумент `activation`.
+1. In `CanActivateAbility`, check the conditions without changing state.
+2. In `ActivateAbility`, perform the action or pass `activation` to an event handler. Call `activation.EndAbility()` on success or `activation.CancelAbility()` on interruption.
+3. To apply an effect on completion, override `CreateCompletionEffect(activation)`. Return `CreateTaggedSpec(effect, activation.SetByCaller)`. The ASC applies it to the target as part of the commit.
+4. In `EndAbility(activation, wasCancelled)`, release resources in both cases. Use the `activation` argument because the ASC has already cleared `spec.Activation`.
 
-Общий ассет может использоваться несколькими персонажами одновременно. Берите владельца, цель и параметры из запуска.
+Several characters can use the same asset at once. Read the owner, target, and parameters from the activation.
 
-См. также [жизненный цикл способностей в Unreal GAS](https://dev.epicgames.com/documentation/en-us/unreal-engine/using-gameplay-abilities-in-unreal-engine).
+See also [the ability lifecycle in Unreal GAS](https://dev.epicgames.com/documentation/en-us/unreal-engine/using-gameplay-abilities-in-unreal-engine).

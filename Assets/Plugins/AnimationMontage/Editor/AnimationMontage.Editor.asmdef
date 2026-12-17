@@ -1,0 +1,11 @@
+{
+    "name": "AnimationMontage.Editor",
+    "rootNamespace": "AnimationMontages.Editor",
+    "references": [
+        "AnimationMontage"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": false
+}

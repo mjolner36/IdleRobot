@@ -19,6 +19,9 @@ namespace GameplayAbilitySystem.Abilities
         [NonSerialized] private bool initialized;
 
         public bool IsActive { get; private set; }
+        /// <summary>The current in-world representative of this owner, if any. Grants belong to the ASC.</summary>
+        public IAbilitySystemInterface Avatar { get; private set; }
+        public event Action<IAbilitySystemInterface> AvatarChanged;
         public AttributeSet AttributeSet => activeEffects.Attributes;
         public IReadOnlyCollection<ActiveGameplayEffectsContainer.ActiveEffect> ActiveGameplayEffects => activeEffects.Effects;
         public IReadOnlyCollection<GameplayAbilitySpec> ActivatableAbilities => abilities.Values;
@@ -31,6 +34,18 @@ namespace GameplayAbilitySystem.Abilities
         {
             activeEffects = new ActiveGameplayEffectsContainer(ownedTags);
             IsActive = initiallyActive;
+        }
+
+        public void SetAvatar(IAbilitySystemInterface avatar)
+        {
+            if (avatar != null && avatar.GetAbilitySystemComponent() != this)
+                throw new ArgumentException("The avatar must use this ability system.", nameof(avatar));
+
+            if (ReferenceEquals(Avatar, avatar))
+                return;
+
+            Avatar = avatar;
+            AvatarChanged?.Invoke(avatar);
         }
 
         public void Initialize()

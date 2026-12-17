@@ -1,30 +1,30 @@
 # Gameplay Ability System
 
-Плагин для локальной игры в Unity. Один `AbilitySystemComponent` (ASC) хранит атрибуты, эффекты, теги и выданные способности одного владельца.
+This Unity plugin supports local gameplay. Each `AbilitySystemComponent` (ASC) stores one owner's attributes, effects, tags, and granted abilities.
 
-## Подключение
+## Setup
 
-1. Скопируйте папку `GameplayAbilitySystem` вместе с файлами `.meta`. Подключите пакет `com.bandoware.gameplaytags` со сборкой `BandoWare.GameplayTags`.
-2. В игровом `.asmdef` добавьте ссылки на `GameplayAbilitySystem` и `BandoWare.GameplayTags`. Сборка `GameplayAbilitySystem.Editor` загружается только в редакторе.
-3. В **Tools → Gameplay Tags** зарегистрируйте теги игры. Для атрибутов используйте ветку `Attribute`, для способностей — `Ability`.
-4. Объявите у владельца поле `[SerializeField] private AbilitySystemComponent asc = new(initiallyActive: false);`. В Inspector заполните **Starting Effects** и **Starting Abilities** внутри ASC. В `Awake` вызовите `asc.Initialize()`. Каждый экземпляр ASC применяет стартовые эффекты и выдаёт способности один раз.
-5. Вызывайте `asc.Activate()` в `OnEnable`, `asc.Tick(Time.deltaTime)` в `Update` и `asc.Deactivate()` в `OnDisable`. Отключение отменяет активные способности и приостанавливает таймеры эффектов.
-6. Реализуйте [IAbilitySystemInterface](Runtime/Abilities/IAbilitySystemInterface.cs) на компоненте владельца. Персонаж может возвращать тот же ASC через этот интерфейс. Обновляйте каждый ASC только у владельца. Окно наблюдения находит компоненты по интерфейсу.
+1. Copy the `GameplayAbilitySystem` folder along with its `.meta` files. Add the `com.bandoware.gameplaytags` package, which provides the `BandoWare.GameplayTags` assembly.
+2. In your game's `.asmdef`, add references to `GameplayAbilitySystem` and `BandoWare.GameplayTags`. The `GameplayAbilitySystem.Editor` assembly loads only in the Unity Editor.
+3. Register your game's tags under **Tools → Gameplay Tags**. Use the `Attribute` branch for attributes and `Ability` for abilities.
+4. Declare the field `[SerializeField] private AbilitySystemComponent asc = new(initiallyActive: false);` on the owner. In the Inspector, populate **Starting Effects** and **Starting Abilities** under the ASC. Call `asc.Initialize()` in `Awake`. Each ASC instance applies its starting effects and grants its starting abilities once.
+5. Call `asc.Activate()` in `OnEnable`, `asc.Tick(Time.deltaTime)` in `Update`, and `asc.Deactivate()` in `OnDisable`. Deactivation cancels active abilities and pauses effect timers.
+6. Implement [IAbilitySystemInterface](Runtime/Abilities/IAbilitySystemInterface.cs) on the owner component. A character can return the same ASC through this interface. Only the owner should tick the ASC. The monitoring window uses the interface to find components.
 
-Для симуляции без сцены создайте `new AbilitySystemComponent()`. Такой экземпляр сразу активен. Для продвижения времени вызывайте `Tick(seconds)`.
+To run a simulation without a scene, use `new AbilitySystemComponent()`. This instance starts active. Call `Tick(seconds)` to advance time.
 
-## Структура
+## Folder structure
 
-| Папка | Назначение |
+| Folder | Contents |
 | --- | --- |
-| [Runtime/Abilities](Runtime/Abilities/) | ASC, выдача, активация и отмена способностей, стоимость, кулдауны и блокировки. |
-| [Runtime/Attributes](Runtime/Attributes/) | Значения по тегам и операции Flat, Increased, More, DivideAdditive, Override. |
-| [Runtime/Effects](Runtime/Effects/) | Определения, применения и таймеры эффектов, условия модификаторов и расчёты. |
-| [Editor](Editor/) | Окно **Tools → Gameplay Attributes** и инспектор модификаторов. |
+| [Runtime/Abilities](Runtime/Abilities/) | The ASC, ability grants, activation, cancellation, costs, cooldowns, and blocking. |
+| [Runtime/Attributes](Runtime/Attributes/) | Attribute values keyed by tag and the Flat, Increased, More, DivideAdditive, and Override operations. |
+| [Runtime/Effects](Runtime/Effects/) | Effect definitions, application, timers, modifier conditions, and calculations. |
+| [Editor](Editor/) | The **Tools → Gameplay Attributes** window and the modifier Inspector. |
 
-## Интеграция с игрой
+## Game integration
 
-Храните персонажей, определения тегов, игровые ассеты и конкретные формулы в игре. Для начальных значений создайте `GameplayEffect` с временем жизни `Instant` и модификаторами `Flat`. Пример ручной выдачи предполагает пустые стартовые списки ASC.
+Keep characters, tag definitions, game assets, and game-specific formulas in your game project. To set initial values, create a `GameplayEffect` with an `Instant` lifetime and `Flat` modifiers. The following example grants an ability manually and assumes the ASC's starting lists are empty.
 
 ```csharp
 using GameplayAbilitySystem.Abilities;
@@ -41,10 +41,10 @@ public static class ActorSetup
 }
 ```
 
-Для собственной механики наследуйте `GameplayAbility` или [GameplayEffectExecutionCalculation](Runtime/Effects/GameplayEffectExecutionCalculation.cs) в игровой сборке. У расчёта переопределите `protected override void Execute(in GameplayEffectExecution execution)`. Читайте параметры из `execution.SetByCaller`, а списания проводите через `execution.Spend`. Контейнер применяет изменения цели после всех расчётов. При исключении он отбрасывает ожидающие изменения.
+For custom mechanics, derive from `GameplayAbility` or [GameplayEffectExecutionCalculation](Runtime/Effects/GameplayEffectExecutionCalculation.cs) in the game assembly. For a custom calculation, implement `protected override void Execute(in GameplayEffectExecution execution)`. Read parameters from `execution.SetByCaller` and spend resources through `execution.Spend`. The container applies changes to the target after all calculations finish. If a calculation throws an exception, the container discards the pending changes.
 
-Для бонусов, рассчитанных во время игры, передайте список `GameplayEffectModifierDefinition` в `GameplayEffect.CreateRuntimeInfinite`. Фабрика копирует значения и условия. Если указан `requiredOwnerTag`, при каждом чтении атрибута проверяются текущие теги владельца эффекта. Условия источника и цели по-прежнему используют контекст запроса. Для независимых бонусов создавайте отдельные определения. При снятии каждого бонуса вызовите `RemoveActiveGameplayEffect` с его дескриптором, затем уничтожьте созданное определение через `Object.Destroy`.
+For bonuses calculated at runtime, pass a list of `GameplayEffectModifierDefinition` instances to `GameplayEffect.CreateRuntimeInfinite`. The factory copies the values and conditions. If you specify `requiredOwnerTag`, each attribute read checks the effect owner's current tags. Source and target conditions still use the query context. Create a separate definition for each independent bonus. To remove a bonus, pass its handle to `RemoveActiveGameplayEffect`, then destroy the generated definition with `Object.Destroy`.
 
-Операция `DivideAdditive` делит результат после `Flat`, `Increased` и `More` на единицу плюс сумму долей. Два бонуса по 0,5 сокращают задержку с 4 до 2 секунд. При нулевом или отрицательном делителе значение сохраняется. `Override` по-прежнему задаёт итог напрямую.
+`DivideAdditive` divides the result of `Flat`, `Increased`, and `More` by one plus the sum of the fractions. Two bonuses of 0.5 each reduce a delay from 4 seconds to 2 seconds. If the divisor is zero or negative, the value stays unchanged. `Override` still sets the final value directly.
 
-В Play Mode выберите объект через Hierarchy или **Scene Objects**. Вкладки **Attributes**, **Effects**, **Owned Tags** и **Abilities** показывают состояние одного ASC. **Lock** закрепляет выбор при переключении между объектами.
+In Play Mode, select an object in the Hierarchy or under **Scene Objects**. The **Attributes**, **Effects**, **Owned Tags**, and **Abilities** tabs show the state of one ASC. Enable **Lock** to keep that ASC in view as you select other objects.

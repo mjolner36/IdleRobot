@@ -1,31 +1,35 @@
-# Игрок и экипировка
+# Player and equipment
 
-В [GameplayScene](../../Scenes/GameplayScene.unity) объект `GameMode` создаёт [PlayerState](../../Prefabs/Player/PlayerState.prefab), затем [PlayerCharacter](../../Prefabs/Player/PlayerCharacter.prefab) в точке `PlayerStart`. Ссылки на оба префаба и точку появления задаются в Inspector. Вызов `GameMode.Instance.SpawnPlayerCharacter()` заменяет тело и камеру, сохраняя инвентарь, экипировку и ASC. При загрузке сцены заново игрок получает исходный комплект.
+Unity creates one [GameInstance](../../Scripts/Gameplay/Core/GameInstance.cs) before the first scene's `Awake` calls, regardless of which scene starts the game. Access it through `GameInstance.Instance`. This plain C# object survives scene changes and currently holds no gameplay data.
 
-## Стартовые данные
+In [GameplayScene](../../Scenes/GameplayScene.unity), the [GameMode prefab](../../Prefabs/Core/GameMode.prefab) references [PlayerState](../../Prefabs/Core/PlayerState.prefab) and [PlayerCharacter](../../Prefabs/Player/PlayerCharacter.prefab). Assign the scene's `PlayerStart` transform to **Player Start** on the GameMode instance in each scene.
 
-На префабе находятся только `Transform` и `PlayerState`. Состояние игрока создаёт три обычных объекта C# и предоставляет их через `state.ASC`, `state.Inventory` и `state.Equipment`. При отключении `PlayerState` активные способности отменяются, а таймеры эффектов приостанавливаются. При уничтожении состояния игрока снимаются бонусы экипировки и освобождаются созданные эффекты.
+[GameMode](../../Scripts/Gameplay/Core/GameMode.cs) creates the player state, then spawns the character at `PlayerStart`. Calling `GameMode.Instance.SpawnPlayerCharacter()` replaces the character and camera while preserving the inventory, equipment and ability system component (ASC). Reloading the scene gives the player the starting equipment again.
 
-На префабе **PlayerState** раскройте **Asc**. В **Starting Effects** задайте начальные эффекты, в **Starting Abilities** — способности. В `Awake` метод `asc.Initialize()` применяет эффекты и выдаёт способности до расчёта бонусов экипировки. Повторное включение игрока и замена персонажа сохраняют уже выданные способности и текущее значение ресурсов.
+## Starting data
 
-У [PlayerEquipment](../../Scripts/Gameplay/Inventory/PlayerEquipment.cs) и [PlayerInventory](../../Scripts/Gameplay/Inventory/PlayerInventory.cs) есть по одному собственному словарю `slots`. В них задаются начальные предметы.
+The player state prefab contains only `Transform` and `PlayerState`. The [PlayerState component](../../Scripts/Gameplay/Core/PlayerState.cs) creates three plain C# objects and exposes them as `state.ASC`, `state.Inventory` and `state.Equipment`. Disabling `PlayerState` cancels active abilities and pauses effect timers. Destroying it removes equipment bonuses and releases the effects they created.
 
-| Поле | Ключ | Значение |
+On the **PlayerState** prefab, expand **Asc**. Set **Starting Effects** and **Starting Abilities**. In `Awake`, `asc.Initialize()` applies effects and grants abilities before equipment bonuses are calculated. Re-enabling the player or replacing the character preserves granted abilities and current resource values.
+
+[PlayerEquipment](../../Scripts/Gameplay/Inventory/PlayerEquipment.cs) and [PlayerInventory](../../Scripts/Gameplay/Inventory/PlayerInventory.cs) each have a `slots` dictionary for starting items.
+
+| Field | Key | Value |
 | --- | --- | --- |
-| Equipment → Slots | Тег слота `Equipment.Slot.*` | Поле `Item` содержит ассет детали. Обязательны все семь деталей. |
-| Inventory → Slots | Номер ячейки от 0 до 39 | Стопка с полями `Item` и `Count`. Количество от 1 до `Max Stack Size`. |
+| Equipment → Slots | `Equipment.Slot.*` tag | Set `Item` to the item asset. All seven slots require an item. |
+| Inventory → Slots | Index from 0 to 39 | A stack with `Item` and `Count`. The count ranges from 1 to `Max Stack Size`. |
 
-Инвентарь изначально пуст. В нём хранятся только занятые ячейки. Порядок строк в Inspector не влияет на номера ячеек и слоты экипировки.
+The inventory starts empty and stores only occupied slots. The order of rows in the Inspector has no effect on inventory indices or equipment slots.
 
-Камера наследует положение персонажа через `CameraPivot`. Для изменения ракурса настройте локальную позицию и поворот дочернего объекта `Main Camera`. Персонаж запускается в `Idle` без назначенного маршрута. После изменения размеров земли заново запеките NavMesh на `Ground` с включённым **Build Height Mesh**.
+The camera follows the character through `CameraPivot`. Adjust the local position and rotation of its `Main Camera` child to change the view. The character starts in `Idle` with no assigned path. After resizing the ground, bake the NavMesh on `Ground` again with **Build Height Mesh** enabled.
 
-## Просмотр в Inspector
+## Inspecting equipment
 
-В Play Mode выберите **PlayerState** в Hierarchy и раскройте **Slots** внутри **Equipment** или **Inventory**. Во время игры меняйте детали через `TryEquip`. Правка словаря вручную обходит применение бонусов и обновление модели. Активные бонусы хранятся в записи надетой детали только во время игры. Их можно проверить в [Tools → Gameplay Attributes](Attributes.md).
+In Play Mode, select **PlayerState** in the Hierarchy and expand **Slots** under **Equipment** or **Inventory**. Use `TryEquip` to change parts at runtime. Editing the dictionary directly bypasses bonuses and model updates. Equipped items store their active bonuses only during play. Inspect them in [Tools → Gameplay Attributes](Attributes.md).
 
-## Замена детали из кода
+## Swapping a part in code
 
-Пример для случая, когда в пустую сумку добавляется одна деталь из [каталога](../../Data/Items/Klepa/). Параметр `item` имеет тип `Idle.Gameplay.Inventory.ItemDefinition`. Вызывайте после инициализации игрока.
+After player initialization, use this example to add an [item](../../Data/Items/) to an empty inventory and equip it. The `item` parameter is an `Idle.Gameplay.Inventory.ItemDefinition`.
 
 ```csharp
 var state = Idle.Gameplay.GameMode.Instance.PlayerState;
@@ -34,12 +38,12 @@ if (index >= 0 && state.Inventory.AddItem(item) == 0)
     state.Equipment.TryEquip(index, item.EquipSlot);
 ```
 
-`AddItem` возвращает количество, которое не поместилось. `TryEquip` обменивает предмет из указанной ячейки с надетой деталью, поэтому замена доступна и с полной сумкой. Снять деталь без замены нельзя. При отказе оба предмета остаются на своих местах. Для наблюдения за изменениями доступны события `OnInventoryChanged` и `OnEquipmentChanged`.
+`AddItem` returns the number of items that did not fit. `TryEquip` exchanges the item in the specified inventory slot with the equipped part, so it works even with a full inventory. Every slot requires a replacement before its current part can be removed. If the swap fails, both items stay in place. Subscribe to `OnInventoryChanged` and `OnEquipmentChanged` to track changes.
 
-## Настройка предмета
+## Configuring an item
 
-Создайте ассет через **Create → Gameplay → Inventory → Item Definition**. Для детали укажите **Max Stack Size** равным 1, **Equip Slot** из `Equipment.Slot` и совместимую [Body Part](../../Data/BodyParts/Klepa/). Правая и левая стороны различаются. Пара линз занимает собственный слот. Предметы с общим внешним видом могут ссылаться на одну деталь.
+Create an asset through **Create → Gameplay → Inventory → Item Definition**. For a body part, set **Max Stack Size** to 1, choose an **Equip Slot** under `Equipment.Slot` and assign a compatible [Body Part](../../Data/BodyParts/). Left and right limbs use separate slots. The pair of lenses occupies one slot. Items with the same appearance can share a part.
 
-Базовые свойства задаются в **Implicits**, дополнительные в **Affixes**. Их [модификаторы](Attributes.md) группируются по **Condition Tag**. Условие проверяется по текущим тегам владельца. **Damage Type Tag**, **Skill Tag** и **Ailment Tag** проверяются по тегам источника в контексте расчёта. Для плоской прибавки к урону нужен конкретный тип, например `DamageType.Elemental.Cold`. Фильтр `Ailment.*` зарезервирован для будущих состояний.
+Set base properties in **Implicits** and additional properties in **Affixes**. Their [modifiers](Attributes.md) are grouped by **Condition Tag**, which checks the owner's current tags. **Damage Type Tag**, **Skill Tag** and **Ailment Tag** check the source tags in the calculation context. A flat damage bonus requires a specific type such as `DamageType.Elemental.Cold`. The `Ailment.*` filter is reserved for future status effects.
 
-Надетые детали создают независимые эффекты на ASC игрока. При замене снимаются только эффекты прежней детали. Ручные пресеты доступны в [KlepaDemo](../../Scenes/TechDemo/KlepaDemo.unity).
+Each equipped item applies independent effects to the player's ASC. A swap removes only the previous item's effects. [RobotModel](../../Scripts/Gameplay/Robots/RobotModel.cs) displays the equipped parts on the animated skeleton. Manual presets belong to the [Klepa demo](../../../KlepaDemo/Scenes/KlepaDemo.unity).

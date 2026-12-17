@@ -1,0 +1,6 @@
+{
+    "name": "AnimationMontage.GAS.Editor.Tests",
+    "references": ["AnimationMontage.GAS", "AnimationMontage", "GameplayAbilitySystem", "BandoWare.GameplayTags"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

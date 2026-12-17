@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BandoWare.GameplayTags;
-using Klepa.Modular;
+using Idle.Gameplay.Robots;
 using UnityEngine;
 
 namespace Idle.Gameplay.Inventory
@@ -16,13 +16,13 @@ namespace Idle.Gameplay.Inventory
         [SerializeField, GameplayTagFilter("Equipment.Slot")] private GameplayTag equipSlot;
         [SerializeField] private ItemAffix[] implicits = Array.Empty<ItemAffix>();
         [SerializeField] private ItemAffix[] affixes = Array.Empty<ItemAffix>();
-        [SerializeField] private KlepaPart bodyPart;
+        [SerializeField] private BodyPart bodyPart;
 
         public int MaxStackSize => Mathf.Max(1, maxStackSize);
         public GameplayTag EquipSlot => equipSlot;
         public IReadOnlyList<ItemAffix> Implicits => implicits;
         public IReadOnlyList<ItemAffix> Affixes => affixes;
-        public KlepaPart BodyPart => bodyPart;
+        public BodyPart BodyPart => bodyPart;
 
         public bool FitsEquipSlot(GameplayTag slot) =>
             MaxStackSize == 1 && bodyPart != null && slot.IsValid && !slot.IsNone &&

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using BandoWare.GameplayTags;
 using GameplayAbilitySystem.Abilities;
-using Klepa.Modular;
+using Idle.Gameplay.Robots;
 using UnityEngine;
 
 namespace Idle.Gameplay.Inventory
@@ -22,19 +22,19 @@ namespace Idle.Gameplay.Inventory
 
         [NonSerialized] private PlayerInventory inventory;
         [NonSerialized] private AbilitySystemComponent asc;
-        [NonSerialized] private KlepaLoadout model;
+        [NonSerialized] private RobotModel model;
 
         public event Action<GameplayTag> OnEquipmentChanged;
 
-        public static GameplayTag GetSlotTag(Slot slot) => slot switch
+        public static GameplayTag GetSlotTag(BodyPartSlot slot) => slot switch
         {
-            Slot.Head => GameplayTagManager.RequestTag("Equipment.Slot.Head"),
-            Slot.Body => GameplayTagManager.RequestTag("Equipment.Slot.Body"),
-            Slot.RightArm => GameplayTagManager.RequestTag("Equipment.Slot.Arm.Right"),
-            Slot.LeftArm => GameplayTagManager.RequestTag("Equipment.Slot.Arm.Left"),
-            Slot.RightLeg => GameplayTagManager.RequestTag("Equipment.Slot.Leg.Right"),
-            Slot.LeftLeg => GameplayTagManager.RequestTag("Equipment.Slot.Leg.Left"),
-            Slot.Lenses => GameplayTagManager.RequestTag("Equipment.Slot.Lenses"),
+            BodyPartSlot.Head => GameplayTagManager.RequestTag("Equipment.Slot.Head"),
+            BodyPartSlot.Body => GameplayTagManager.RequestTag("Equipment.Slot.Body"),
+            BodyPartSlot.RightArm => GameplayTagManager.RequestTag("Equipment.Slot.Arm.Right"),
+            BodyPartSlot.LeftArm => GameplayTagManager.RequestTag("Equipment.Slot.Arm.Left"),
+            BodyPartSlot.RightLeg => GameplayTagManager.RequestTag("Equipment.Slot.Leg.Right"),
+            BodyPartSlot.LeftLeg => GameplayTagManager.RequestTag("Equipment.Slot.Leg.Left"),
+            BodyPartSlot.Lenses => GameplayTagManager.RequestTag("Equipment.Slot.Lenses"),
             _ => GameplayTag.None
         };
 
@@ -42,7 +42,7 @@ namespace Idle.Gameplay.Inventory
 
         internal void Initialize(PlayerInventory inventory, AbilitySystemComponent asc)
         {
-            if (slots.Count != KlepaLoadout.SlotCount)
+            if (slots.Count != BodyPart.SlotCount)
                 throw new InvalidOperationException("Starting equipment must contain one item for each robot slot.");
 
             this.inventory = inventory;
@@ -71,7 +71,7 @@ namespace Idle.Gameplay.Inventory
             }
         }
 
-        internal bool CanDisplayOn(KlepaLoadout model)
+        internal bool CanDisplayOn(RobotModel model)
         {
             if (asc == null)
                 return false;
@@ -83,7 +83,7 @@ namespace Idle.Gameplay.Inventory
             return true;
         }
 
-        internal void BindModel(KlepaLoadout model) => this.model = model;
+        internal void BindModel(RobotModel model) => this.model = model;
 
         public bool TryEquip(int inventoryIndex, GameplayTag slot)
         {

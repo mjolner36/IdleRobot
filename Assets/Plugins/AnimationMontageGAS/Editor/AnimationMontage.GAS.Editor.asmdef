@@ -1,0 +1,7 @@
+{
+    "name": "AnimationMontage.GAS.Editor",
+    "rootNamespace": "AnimationMontages.GAS.Editor",
+    "references": ["AnimationMontage.GAS", "AnimationMontage", "GameplayAbilitySystem"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

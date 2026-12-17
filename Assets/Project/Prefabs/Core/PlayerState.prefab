@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7341212726201102413
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5440060607331071845}
+  - component: {fileID: 3486897086540575159}
+  m_Layer: 0
+  m_Name: PlayerState
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5440060607331071845
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7341212726201102413}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3486897086540575159
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7341212726201102413}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60e9ab4a4f7a89d4787c66a06ec8f640, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Idle.Gameplay::Idle.Gameplay.Characters.PlayerState
+  asc:
+    startingEffects: []
+    startingAbilities:
+    - {fileID: 11400000, guid: 6f308287a3a42da4ab138f0afc11394d, type: 2}
+  equipment:
+    slots:
+    - key:
+        m_Name: Equipment.Slot.Head
+      value:
+        Item: {fileID: 11400000, guid: f729edfa23d6ee0458d16934e2e2d406, type: 2}
+    - key:
+        m_Name: Equipment.Slot.Body
+      value:
+        Item: {fileID: 11400000, guid: b5561950f772e654aae1cc905d99def0, type: 2}
+    - key:
+        m_Name: Equipment.Slot.Arm.Right
+      value:
+        Item: {fileID: 11400000, guid: 41bb93bd6feacb64fbf63aea2acf3358, type: 2}
+    - key:
+        m_Name: Equipment.Slot.Arm.Left
+      value:
+        Item: {fileID: 11400000, guid: 27622e226dfa8c04285e70eb7063f7a2, type: 2}
+    - key:
+        m_Name: Equipment.Slot.Leg.Right
+      value:
+        Item: {fileID: 11400000, guid: 9fc29d235069103428422b023c7c3cc9, type: 2}
+    - key:
+        m_Name: Equipment.Slot.Leg.Left
+      value:
+        Item: {fileID: 11400000, guid: 288991116d13127439a3fa63e13037dd, type: 2}
+    - key:
+        m_Name: Equipment.Slot.Lenses
+      value:
+        Item: {fileID: 11400000, guid: b5d37fae93d5bd4428bbd7f640e3e765, type: 2}
+  inventory:
+    slots: []

@@ -995,7 +995,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5560973167799533196}
   - component: {fileID: 6462783363377341156}
-  - component: {fileID: 7183735707942591604}
+  - component: {fileID: 4672449528783832715}
   m_Layer: 0
   m_Name: Klepa
   m_TagString: Untagged
@@ -1041,7 +1041,7 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
---- !u!114 &7183735707942591604
+--- !u!114 &4672449528783832715
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1050,9 +1050,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 3674224696427911408}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 013dc93b235011044914ab5f81450894, type: 3}
+  m_Script: {fileID: 11500000, guid: d557cef523e995a4dbb0f85f36b1bab3, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier: Idle.Gameplay::Idle.Gameplay.Robots.RobotModel
   mounts:
   - slot: 3
     socket: JawInner.L
@@ -1159,30 +1159,6 @@ MonoBehaviour:
     layer: 1
     filter: {fileID: 8849242307329754335}
     renderer: {fileID: 5927867883826494757}
-  equipped:
-  - {fileID: 11400000, guid: 7d7711adacb31db468ae9c5f66fb6b2d, type: 2}
-  - {fileID: 11400000, guid: a5f57ad8e4ddaa24a8aa57eeb67d73e2, type: 2}
-  - {fileID: 11400000, guid: fa95160e736c8a24598ce35470430651, type: 2}
-  - {fileID: 11400000, guid: f078089e0135885479af567f332778b0, type: 2}
-  - {fileID: 11400000, guid: ec17f7fba87efff4f998de6ae9f28b07, type: 2}
-  - {fileID: 11400000, guid: 5b01c79a9ba16c44fa7689a921f1aaf6, type: 2}
-  - {fileID: 11400000, guid: 0ca0c8b84f77bb84a8b4d7360bcddd86, type: 2}
-  classic:
-  - {fileID: 11400000, guid: 7d7711adacb31db468ae9c5f66fb6b2d, type: 2}
-  - {fileID: 11400000, guid: a5f57ad8e4ddaa24a8aa57eeb67d73e2, type: 2}
-  - {fileID: 11400000, guid: 8aebcaf2ee6d8fa47a9e6e2c2f620e60, type: 2}
-  - {fileID: 11400000, guid: f078089e0135885479af567f332778b0, type: 2}
-  - {fileID: 11400000, guid: ec17f7fba87efff4f998de6ae9f28b07, type: 2}
-  - {fileID: 11400000, guid: 5b01c79a9ba16c44fa7689a921f1aaf6, type: 2}
-  - {fileID: 11400000, guid: 0ca0c8b84f77bb84a8b4d7360bcddd86, type: 2}
-  ring:
-  - {fileID: 11400000, guid: b64ab2e7270da8f4c82e352e64bc9541, type: 2}
-  - {fileID: 11400000, guid: 68160824a7e8f464b8a806908a9a7bfc, type: 2}
-  - {fileID: 11400000, guid: fa95160e736c8a24598ce35470430651, type: 2}
-  - {fileID: 11400000, guid: c91c3f3211f01804e9745d825f64a152, type: 2}
-  - {fileID: 11400000, guid: f592b117ceda962419c134a17f339d12, type: 2}
-  - {fileID: 11400000, guid: 40a7c6ca0be7b8f4fa32a8097b91b7fe, type: 2}
-  - {fileID: 11400000, guid: 0ca0c8b84f77bb84a8b4d7360bcddd86, type: 2}
 --- !u!1 &3704712614294880112
 GameObject:
   m_ObjectHideFlags: 0

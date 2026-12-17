@@ -1,0 +1,11 @@
+{
+    "name": "Idle.KlepaDemo",
+    "rootNamespace": "Klepa.Modular",
+    "references": [
+        "Idle.Gameplay",
+        "Unity.InputSystem"
+    ],
+    "defineConstraints": [
+        "UNITY_EDITOR"
+    ]
+}

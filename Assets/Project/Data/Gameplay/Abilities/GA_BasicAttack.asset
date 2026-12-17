@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aea53d3d330fee04d9e4c0eb7eb101a8, type: 3}
+  m_Name: GA_BasicAttack
+  m_EditorClassIdentifier: Idle.Gameplay::Idle.Gameplay.Abilities.BasicAttackAbility
+  abilityTag:
+    m_Name: Ability.BasicAttack
+  costEffect: {fileID: 0}
+  cooldownEffect: {fileID: 0}
+  activationRequiredTags:
+    m_SerializedExplicitTags: []
+  activationBlockedTags:
+    m_SerializedExplicitTags: []
+  targetRequiredTags:
+    m_SerializedExplicitTags: []
+  targetBlockedTags:
+    m_SerializedExplicitTags: []
+  activationOwnedTags:
+    m_SerializedExplicitTags: []
+  blockAbilitiesWithTag:
+    m_SerializedExplicitTags: []
+  cancelAbilitiesWithTag:
+    m_SerializedExplicitTags: []
+  montage: {fileID: 11400000, guid: ac524cc3dc243ab418da0a889070dc00, type: 2}
+  startSection: 

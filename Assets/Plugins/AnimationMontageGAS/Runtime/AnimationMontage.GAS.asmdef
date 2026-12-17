@@ -1,0 +1,8 @@
+{
+    "name": "AnimationMontage.GAS",
+    "rootNamespace": "AnimationMontages.GAS",
+    "references": [
+        "AnimationMontage",
+        "GameplayAbilitySystem"
+    ]
+}

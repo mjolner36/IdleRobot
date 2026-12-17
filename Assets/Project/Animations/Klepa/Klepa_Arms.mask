@@ -1,0 +1,93 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!319 &31900000
+AvatarMask:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Klepa_Arms
+  m_Mask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+  m_Elements:
+  - m_Path: 
+    m_Weight: 0
+  - m_Path: Klepa
+    m_Weight: 0
+  - m_Path: Klepa/Weight
+    m_Weight: 0
+  - m_Path: Klepa/Weight/Arm.L
+    m_Weight: 1
+  - m_Path: Klepa/Weight/Arm.L/Elbow.L
+    m_Weight: 1
+  - m_Path: Klepa/Weight/Arm.L/Elbow.L/Wrist.L
+    m_Weight: 1
+  - m_Path: Klepa/Weight/Arm.L/Elbow.L/Wrist.L/JawInner.L
+    m_Weight: 1
+  - m_Path: Klepa/Weight/Arm.L/Elbow.L/Wrist.L/JawInner.L/Visual
+    m_Weight: 1
+  - m_Path: Klepa/Weight/Arm.L/Elbow.L/Wrist.L/JawOuter.L
+    m_Weight: 1
+  - m_Path: Klepa/Weight/Arm.L/Elbow.L/Wrist.L/JawOuter.L/Visual
+    m_Weight: 1
+  - m_Path: Klepa/Weight/Arm.L/Elbow.L/Wrist.L/Visual
+    m_Weight: 1
+  - m_Path: Klepa/Weight/Arm.L/Elbow.L/Visual
+    m_Weight: 1
+  - m_Path: Klepa/Weight/Arm.L/Visual
+    m_Weight: 1
+  - m_Path: Klepa/Weight/Arm.R
+    m_Weight: 1
+  - m_Path: Klepa/Weight/Arm.R/Elbow.R
+    m_Weight: 1
+  - m_Path: Klepa/Weight/Arm.R/Elbow.R/Wrist.R
+    m_Weight: 1
+  - m_Path: Klepa/Weight/Arm.R/Elbow.R/Wrist.R/JawInner.R
+    m_Weight: 1
+  - m_Path: Klepa/Weight/Arm.R/Elbow.R/Wrist.R/JawInner.R/Visual
+    m_Weight: 1
+  - m_Path: Klepa/Weight/Arm.R/Elbow.R/Wrist.R/JawOuter.R
+    m_Weight: 1
+  - m_Path: Klepa/Weight/Arm.R/Elbow.R/Wrist.R/JawOuter.R/Visual
+    m_Weight: 1
+  - m_Path: Klepa/Weight/Arm.R/Elbow.R/Wrist.R/Visual
+    m_Weight: 1
+  - m_Path: Klepa/Weight/Arm.R/Elbow.R/Visual
+    m_Weight: 1
+  - m_Path: Klepa/Weight/Arm.R/Visual
+    m_Weight: 1
+  - m_Path: Klepa/Weight/Body
+    m_Weight: 0
+  - m_Path: Klepa/Weight/Body/Visual
+    m_Weight: 0
+  - m_Path: Klepa/Weight/Body/Detail
+    m_Weight: 0
+  - m_Path: Klepa/Weight/Head
+    m_Weight: 0
+  - m_Path: Klepa/Weight/Head/Lenses
+    m_Weight: 0
+  - m_Path: Klepa/Weight/Head/Lenses/Visual
+    m_Weight: 0
+  - m_Path: Klepa/Weight/Head/Visual
+    m_Weight: 0
+  - m_Path: Klepa/Weight/Head/Detail
+    m_Weight: 0
+  - m_Path: Klepa/Weight/Leg.L
+    m_Weight: 0
+  - m_Path: Klepa/Weight/Leg.L/Boot.L
+    m_Weight: 0
+  - m_Path: Klepa/Weight/Leg.L/Boot.L/Visual
+    m_Weight: 0
+  - m_Path: Klepa/Weight/Leg.L/Boot.L/Detail
+    m_Weight: 0
+  - m_Path: Klepa/Weight/Leg.L/Visual
+    m_Weight: 0
+  - m_Path: Klepa/Weight/Leg.R
+    m_Weight: 0
+  - m_Path: Klepa/Weight/Leg.R/Boot.R
+    m_Weight: 0
+  - m_Path: Klepa/Weight/Leg.R/Boot.R/Visual
+    m_Weight: 0
+  - m_Path: Klepa/Weight/Leg.R/Boot.R/Detail
+    m_Weight: 0
+  - m_Path: Klepa/Weight/Leg.R/Visual
+    m_Weight: 0

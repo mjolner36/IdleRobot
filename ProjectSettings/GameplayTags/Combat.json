@@ -2,6 +2,9 @@
   "Attack.Melee": {
     "Comment": "Melee attack; can be required by outgoing damage modifiers."
   },
+  "Ability.BasicAttack": {
+    "Comment": "Basic attack shared by all player arm loadouts."
+  },
   "Ability.ColdStrike": {
     "Comment": "Cold Strike ability; can be supplied as a dynamic asset tag per hit."
   },
